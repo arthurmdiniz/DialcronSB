@@ -41,7 +41,7 @@
 
                     <Label
                         Text="Para começar a agendar, cadastre:"
-                        FontSize="13"
+                        FontSize="{DynamicResource FonteP}"
                         TextColor="{StaticResource Gray500}" />
 
                     <Grid
@@ -52,7 +52,7 @@
                         <Button
                             Grid.Column="1"
                             Text="Cadastrar"
-                            FontSize="13"
+                            FontSize="{DynamicResource FonteP}"
                             Clicked="OnCadastrarUnidadeClicked"
                             SemanticProperties.Hint="Abre o cadastro de unidades" />
                     </Grid>
@@ -65,7 +65,7 @@
                         <Button
                             Grid.Column="1"
                             Text="Cadastrar"
-                            FontSize="13"
+                            FontSize="{DynamicResource FonteP}"
                             Clicked="OnCadastrarServicoClicked"
                             SemanticProperties.Hint="Abre o cadastro de serviços" />
                     </Grid>
@@ -78,14 +78,14 @@
                         <Button
                             Grid.Column="1"
                             Text="Cadastrar"
-                            FontSize="13"
+                            FontSize="{DynamicResource FonteP}"
                             Clicked="OnCadastrarProfissionalClicked"
                             SemanticProperties.Hint="Abre o cadastro de profissionais" />
                     </Grid>
 
                     <Button
                         Text="Restaurar backup"
-                        FontSize="13"
+                        FontSize="{DynamicResource FonteP}"
                         Padding="0"
                         BackgroundColor="Transparent"
                         TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
@@ -98,7 +98,7 @@
             <Button
                 x:Name="AgendaBtn"
                 Text="Agenda"
-                FontSize="18"
+                FontSize="{DynamicResource FonteGrande}"
                 Clicked="OnAgendaClicked"
                 SemanticProperties.Hint="Abre a agenda de atendimentos"
                 HorizontalOptions="Fill" />
@@ -106,7 +106,7 @@
             <Button
                 x:Name="CadastrosBtn"
                 Text="Cadastros"
-                FontSize="18"
+                FontSize="{DynamicResource FonteGrande}"
                 Clicked="OnCadastrosClicked"
                 SemanticProperties.Hint="Abre o menu de cadastros"
                 HorizontalOptions="Fill" />
@@ -114,7 +114,7 @@
             <Button
                 x:Name="ConfiguracoesBtn"
                 Text="Configurações"
-                FontSize="18"
+                FontSize="{DynamicResource FonteGrande}"
                 Clicked="OnConfiguracoesClicked"
                 SemanticProperties.Hint="Abre backup, importacao e atualizacoes"
                 HorizontalOptions="Fill" />

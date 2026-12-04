@@ -46,7 +46,7 @@
                     <Label
                         x:Name="ListaVaziaLabel"
                         Text="Nenhum serviço cadastrado"
-                        FontSize="13"
+                        FontSize="{DynamicResource FonteP}"
                         TextColor="{StaticResource Gray500}"
                         HorizontalOptions="Center"
                         IsVisible="False" />

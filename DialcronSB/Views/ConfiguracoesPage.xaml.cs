@@ -14,6 +14,14 @@ public partial class ConfiguracoesPage : ContentPage
 	{
 		InitializeComponent();
 		VersaoLabel.Text = $"Versão {AppInfo.VersionString}";
+		TamanhoPicker.ItemsSource = TamanhoTexto.Opcoes;
+		TamanhoPicker.SelectedItem = TamanhoTexto.Atual;
+	}
+
+	private void OnTamanhoAlterado(object? sender, EventArgs e)
+	{
+		if (TamanhoPicker.SelectedItem is string opcao && opcao != TamanhoTexto.Atual)
+			TamanhoTexto.Definir(opcao);
 	}
 
 	private async void OnBackupClicked(object? sender, EventArgs e)
