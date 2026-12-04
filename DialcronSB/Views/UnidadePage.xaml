@@ -33,7 +33,7 @@
                         SelectionChanged="OnSelecaoChanged">
                         <CollectionView.ItemTemplate>
                             <DataTemplate>
-                                <Grid ColumnDefinitions="60,*" Padding="0,8">
+                                <Grid ColumnDefinitions="60,*" Padding="0,8" Style="{StaticResource ItemListaSelecao}">
                                     <Label Text="{Binding IdUnidade}" />
                                     <Label Grid.Column="1" Text="{Binding Exibicao}" />
                                 </Grid>

@@ -34,7 +34,7 @@
                         SelectionChanged="OnSelecaoChanged">
                         <CollectionView.ItemTemplate>
                             <DataTemplate>
-                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Padding="0,8">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Padding="0,8" Style="{StaticResource ItemListaSelecao}">
                                     <Label Text="{Binding Nome}" />
                                     <Label Grid.Column="1" Text="{Binding Preco, StringFormat='R$ {0:N2}'}" />
                                     <Label Grid.Column="2" Text="{Binding DuracaoMinutos}" />
