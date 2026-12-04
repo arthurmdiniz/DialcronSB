@@ -129,6 +129,17 @@ MainPage aparece
 - `OpenConnectionAsync()` - abre a conexao e ativa `PRAGMA foreign_keys = ON`
 - `InitializeAsync()` - idempotente: cria o banco se faltar e devolve a `SQLiteAsyncConnection`
 
+### Migracao de Schema
+
+- Referencia do schema: `DocumentacaoPrivada/arquivo.sql` (estrutura padrao, sem os INSERTs de exemplo, que ficam fora do seed)
+- Versao do schema em `PRAGMA user_version` (atual: 1). O seed embutido ja sai com versao 1
+- `Data/Migracao.cs` roda em `Database.OpenConnectionAsync()` (criacao, abertura e importacao de backup). Quando `user_version` e menor que a versao do app:
+  - gera `DialcronSBDB_antes_v1.db` (VACUUM INTO) ao lado do banco
+  - recria as tabelas na ordem do padrao dentro de uma transacao e cria os 15 indices
+  - se falhar, a transacao e desfeita e a mensagem informa o caminho do backup
+- Ao criar uma nova versao, adicionar um passo novo em `Migracao` e incrementar `VersaoAtual`
+- Arquivo `.db` de 0 bytes e tratado como banco ausente (criado a partir do seed)
+
 ### Banco Versionado (sincronizacao entre PCs)
 
 - O seed `DialcronSB/Resources/Raw/DialcronSB_PADRAO.db` e versionado no git e serve de base para novos bancos

@@ -17,7 +17,7 @@ public class Database
 
 	public static string DbPath { get; } = BuildDbPath();
 
-	public bool DatabaseExists() => File.Exists(DbPath);
+	public bool DatabaseExists() => File.Exists(DbPath) && new FileInfo(DbPath).Length > 0;
 
 	public async Task<SQLiteAsyncConnection> InitializeAsync()
 	{
@@ -49,6 +49,7 @@ public class Database
 	{
 		var connection = new SQLiteAsyncConnection(DbPath);
 		await connection.ExecuteAsync("PRAGMA foreign_keys = ON;");
+		await Migracao.AplicarAsync(connection, DbPath);
 		return connection;
 	}
 
