@@ -66,6 +66,11 @@ public partial class MainPage : ContentPage
 		await Navegacao.IrPara("cadastros");
 	}
 
+	private async void OnRelatoriosClicked(object? sender, EventArgs e)
+	{
+		await Navegacao.IrPara("relatorios");
+	}
+
 	private async void OnConfiguracoesClicked(object? sender, EventArgs e)
 	{
 		await Navegacao.IrPara("configuracoes");
