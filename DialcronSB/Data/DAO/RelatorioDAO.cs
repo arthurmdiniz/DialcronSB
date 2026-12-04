@@ -22,7 +22,7 @@ public class RelatorioDAO
 			         c.nome AS NomeCliente, p.nome AS NomeProfissional
 			  FROM bel_atendimento b
 			  JOIN cad_atendimento ca ON ca.id = b.atendimento
-			  LEFT JOIN cad_cliente c ON c.id = ca.cliente
+			  LEFT JOIN cad_cliente c ON c.cliente = ca.cliente
 			  JOIN bel_profissional p ON p.id = b.profissional
 			  WHERE b.dta_atendimento >= ? AND b.dta_atendimento < ?
 			    AND b.situacao <> 'c'

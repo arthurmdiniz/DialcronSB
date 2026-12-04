@@ -1,4 +1,5 @@
 using System.Globalization;
+using DialcronSB.Data;
 using SQLite;
 
 namespace DialcronSB.Models;
@@ -22,7 +23,7 @@ public class RelatorioAgendamento
 
 	[Ignore]
 	public string DataHorario => DateTime.TryParseExact(DtaAtendimento, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var data)
-		? data.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)
+		? $"{Formatador.DataParaTela(data.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))} {data.ToString("HH:mm", CultureInfo.InvariantCulture)}"
 		: DtaAtendimento;
 
 	[Ignore]
