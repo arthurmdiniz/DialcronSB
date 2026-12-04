@@ -48,11 +48,12 @@ public class AtendimentoDAO
 		await _connection.RunInTransactionAsync(conn =>
 		{
 			conn.Insert(cabecalho);
+			atendimento.Unidade = cabecalho.Unidade;
 			atendimento.Atendimento = cabecalho.Id;
 			conn.Insert(atendimento);
 
 			foreach (var servicoId in servicos)
-				conn.Insert(new AtendimentoServico { Atendimento = atendimento.Id, Servico = servicoId });
+				conn.Insert(new AtendimentoServico { Unidade = atendimento.Unidade, Atendimento = atendimento.Id, Servico = servicoId });
 		});
 	}
 
@@ -61,11 +62,12 @@ public class AtendimentoDAO
 		await _connection.RunInTransactionAsync(conn =>
 		{
 			conn.Update(cabecalho);
+			atendimento.Unidade = cabecalho.Unidade;
 			conn.Update(atendimento);
 			conn.Execute("DELETE FROM bel_atendimento_servico WHERE atendimento = ?", atendimento.Id);
 
 			foreach (var servicoId in servicos)
-				conn.Insert(new AtendimentoServico { Atendimento = atendimento.Id, Servico = servicoId });
+				conn.Insert(new AtendimentoServico { Unidade = atendimento.Unidade, Atendimento = atendimento.Id, Servico = servicoId });
 		});
 	}
 
