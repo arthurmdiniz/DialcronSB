@@ -38,7 +38,7 @@
                         SelectionChanged="OnSelecaoChanged">
                         <CollectionView.ItemTemplate>
                             <DataTemplate>
-                                <Grid ColumnDefinitions="*,*" Padding="0,8">
+                                <Grid ColumnDefinitions="*,*" Padding="0,8" Style="{StaticResource ItemListaSelecao}">
                                     <Label Text="{Binding Nome}" />
                                     <Label Grid.Column="1" Text="{Binding Email}" />
                                 </Grid>

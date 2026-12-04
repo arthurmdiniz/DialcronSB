@@ -77,10 +77,16 @@ DialcronSB/
 ├── Models/                       # Modelos do dominio (a implementar)
 ├── Data/
 │   ├── Database.cs               # Singleton + caminhos platform-specific
+│   ├── AtualizacaoService.cs     # Verificacao de nova versao (API de releases do GitHub)
+│   ├── CadastrosPendentes.cs     # Lista de cadastros faltantes para agendar
 │   └── DAO/
 │       └── BackupDAO.cs          # Copia consistente do banco (VACUUM INTO)
+├── Resources/Styles/
+│   ├── Colors.xaml               # Cores da paleta (Paleta.txt)
+│   └── Styles.xaml               # Estilos globais (inclui ItemListaSelecao para itens de lista)
+├── Platforms/                    # Codigo e recursos especificos de Windows/Android
 ├── Views/                        # Pages XAML + code-behind
-├── MainPage.xaml                 # Tela inicial + Backup (Salvar no Windows / Compartilhar no Android)
+├── MainPage.xaml                 # Tela inicial: atalhos (cadastros, unidade, servico, profissional, agenda, configuracoes) + Restaurar backup
 ├── App.xaml.cs                   # Validacao de banco na inicializacao
 ├── AppShell.xaml                 # Shell de navegacao
 └── MauiProgram.cs               # Configuracao DI + startup

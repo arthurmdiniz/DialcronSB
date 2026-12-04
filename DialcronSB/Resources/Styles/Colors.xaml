@@ -11,6 +11,7 @@
     <Color x:Key="Secondary">#F5E8E5</Color>
     <Color x:Key="SecondaryDarkText">#DFA6AF</Color>
     <Color x:Key="Tertiary">#C77C8A</Color>
+    <Color x:Key="Rose">#DFA6AF</Color>
 
     <Color x:Key="Creme">#FFF8F5</Color>
     <Color x:Key="White">#FFFFFF</Color>
