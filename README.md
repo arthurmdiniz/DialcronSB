@@ -26,6 +26,8 @@ Este repositorio reune os artefatos de levantamento, analise e garantia de quali
 - Cadastro de profissionais
 - Atendimento com calendario visual
 - Backup e restore do banco de dados
+- Pendencias de cadastro na Agenda (mostra o que falta cadastrar antes de agendar)
+- Verificacao de nova versao do app
 - Publicacao standalone (sem necessidade de .NET instalado)
 
 > Escopo atual: agendamento e atribuicao de servicos. Relatorios de faturamento/financeiro ficam para um segundo momento.
@@ -49,6 +51,9 @@ A identidade visual utiliza a paleta definida em [`DialcronSB/Resources/Styles/C
 | `Sucesso` | `#72A68A` | Estados positivos |
 | `Atencao` | `#D6A84F` | Alertas |
 | `Erro` | `#C95C62` | Erros |
+| `Rose` | `#DFA6AF` | Seleção de itens nas listas (modo claro) |
+
+Os itens selecionados nas listas usam o estilo `ItemListaSelecao` (`Resources/Styles/Styles.xaml`): Rosé no modo claro e cinza escuro no modo escuro. Para novas listas, aplique `Style="{StaticResource ItemListaSelecao}"` na raiz do `DataTemplate`.
 
 ## Guia de Criação de Telas
 
@@ -124,10 +129,16 @@ DialcronSB/
 ├── Models/                       # Modelos do dominio (a implementar)
 ├── Data/
 │   ├── Database.cs               # Singleton + caminhos platform-specific
+│   ├── AtualizacaoService.cs     # Verificacao de nova versao (API de releases do GitHub)
+│   ├── CadastrosPendentes.cs     # Lista de cadastros faltantes para agendar
 │   └── DAO/
 │       └── BackupDAO.cs          # Copia consistente do banco (VACUUM INTO)
+├── Resources/Styles/
+│   ├── Colors.xaml               # Cores da paleta
+│   └── Styles.xaml               # Estilos globais (inclui ItemListaSelecao)
+├── Platforms/                    # Codigo e recursos especificos de Windows/Android
 ├── Views/                        # Pages XAML + code-behind
-├── MainPage.xaml                 # Tela de Backup/Restore
+├── MainPage.xaml                 # Tela inicial: atalhos para cadastros, agenda e configuracoes + Restaurar backup
 ├── App.xaml.cs                   # Validacao de banco na inicializacao
 ├── AppShell.xaml                 # Shell de navegacao
 └── MauiProgram.cs               # Configuracao DI + startup

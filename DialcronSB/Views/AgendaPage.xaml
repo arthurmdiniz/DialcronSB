@@ -113,7 +113,7 @@
                             SelectionChanged="OnClienteSelecionado">
                             <CollectionView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid RowDefinitions="Auto,Auto" Padding="0,4">
+                                    <Grid RowDefinitions="Auto,Auto" Padding="0,4" Style="{StaticResource ItemListaSelecao}">
                                         <Label Grid.Row="0" Text="{Binding Nome}" />
                                         <Label
                                             Grid.Row="1"
@@ -173,7 +173,7 @@
                             SelectionChanged="OnServicosSelecionados">
                             <CollectionView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid ColumnDefinitions="*,Auto" Padding="0,6">
+                                    <Grid ColumnDefinitions="*,Auto" Padding="0,6" Style="{StaticResource ItemListaSelecao}">
                                         <Label Text="{Binding Nome}" />
                                         <Label Grid.Column="1" Text="{Binding Preco, StringFormat='R$ {0:N2}'}" />
                                     </Grid>
