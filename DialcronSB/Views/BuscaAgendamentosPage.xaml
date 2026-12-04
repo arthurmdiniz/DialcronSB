@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DialcronSB.Views.BuscaAgendamentosPage"
+             Title="Busca de agendamentos">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16">
+
+            <Label
+                Text="Busca de agendamentos"
+                Style="{StaticResource Headline}"
+                SemanticProperties.HeadingLevel="Level1" />
+
+            <Border
+                Padding="16"
+                BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource DarkSurface}}">
+                <VerticalStackLayout Spacing="12">
+                    <Label
+                        Text="Filtros"
+                        Style="{StaticResource SubHeadline}"
+                        SemanticProperties.HeadingLevel="Level2" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <VerticalStackLayout Grid.Column="0" Spacing="3">
+                            <Label Text="Data inicial" FontAttributes="Bold" />
+                            <Entry
+                                x:Name="DataInicialEntry"
+                                Placeholder="DD/MM/AAAA"
+                                Keyboard="Numeric"
+                                MaxLength="10"
+                                TextChanged="OnMascaraData" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3">
+                            <Label Text="Data final" FontAttributes="Bold" />
+                            <Entry
+                                x:Name="DataFinalEntry"
+                                Placeholder="DD/MM/AAAA"
+                                Keyboard="Numeric"
+                                MaxLength="10"
+                                TextChanged="OnMascaraData" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <VerticalStackLayout Grid.Column="0" Spacing="3">
+                            <Label Text="Unidade" FontAttributes="Bold" />
+                            <Picker
+                                x:Name="UnidadePicker"
+                                Title="Todas"
+                                ItemDisplayBinding="{Binding Exibicao}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3">
+                            <Label Text="Profissional" FontAttributes="Bold" />
+                            <Picker
+                                x:Name="ProfissionalPicker"
+                                Title="Todos"
+                                ItemDisplayBinding="{Binding Nome}" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="3">
+                        <Label Text="Cliente (opcional)" FontAttributes="Bold" />
+                        <SearchBar
+                            x:Name="ClienteBuscaBar"
+                            Placeholder="Buscar por nome, CPF/CNPJ ou celular"
+                            TextChanged="OnBuscaClienteTextChanged" />
+                        <CollectionView
+                            x:Name="ClientesCollection"
+                            HeightRequest="120"
+                            SelectionMode="Single"
+                            SelectionChanged="OnClienteSelecionado">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid RowDefinitions="Auto,Auto" Padding="0,4" Style="{StaticResource ItemListaSelecao}">
+                                        <Label Grid.Row="0" Text="{Binding Nome}" />
+                                        <Label
+                                            Grid.Row="1"
+                                            Text="{Binding CelularExibicao}"
+                                            FontSize="{DynamicResource FonteMini}"
+                                            TextColor="{StaticResource Gray600}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                        <Label
+                            x:Name="ClientesVaziosLabel"
+                            Text="Nenhum cliente encontrado"
+                            FontSize="{DynamicResource FonteP}"
+                            TextColor="{StaticResource Gray500}"
+                            HorizontalOptions="Center"
+                            IsVisible="False" />
+                        <Label
+                            x:Name="ClienteSelecionadoLabel"
+                            FontSize="{DynamicResource FonteMini}"
+                            TextColor="{StaticResource Gray600}"
+                            IsVisible="False" />
+                        <Button
+                            x:Name="LimparClienteBtn"
+                            Text="Limpar cliente"
+                            Clicked="OnLimparClienteClicked"
+                            IsVisible="False"
+                            SemanticProperties.Hint="Remove o cliente selecionado do filtro" />
+                    </VerticalStackLayout>
+
+                    <Button
+                        x:Name="GerarBtn"
+                        Text="Gerar"
+                        Clicked="OnGerarClicked"
+                        SemanticProperties.Hint="Gera a lista de agendamentos com os filtros informados"
+                        HorizontalOptions="Fill" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border
+                Padding="16"
+                BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource DarkSurface}}">
+                <VerticalStackLayout Spacing="12">
+                    <Label
+                        Text="Resultado"
+                        Style="{StaticResource SubHeadline}"
+                        SemanticProperties.HeadingLevel="Level2" />
+
+                    <Label
+                        x:Name="TotaisLabel"
+                        FontAttributes="Bold"
+                        IsVisible="False" />
+
+                    <CollectionView
+                        x:Name="ResultadoCollection"
+                        SelectionMode="None"
+                        HeightRequest="360">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid RowDefinitions="Auto,Auto,Auto,Auto" Padding="0,8" Style="{StaticResource ItemListaSelecao}">
+                                    <Label Grid.Row="0" Text="{Binding DataHorario}" FontAttributes="Bold" />
+                                    <Label Grid.Row="1" Text="{Binding ClienteExibicao}" />
+                                    <Label
+                                        Grid.Row="2"
+                                        Text="{Binding DetalheExibicao}"
+                                        FontSize="{DynamicResource FonteMini}"
+                                        TextColor="{StaticResource Gray600}" />
+                                    <Label
+                                        Grid.Row="3"
+                                        Text="{Binding Servicos}"
+                                        FontSize="{DynamicResource FonteMini}"
+                                        TextColor="{StaticResource Gray600}" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Label
+                        x:Name="ResultadoVazioLabel"
+                        Text="Nenhum agendamento no período"
+                        FontSize="{DynamicResource FonteP}"
+                        TextColor="{StaticResource Gray500}"
+                        HorizontalOptions="Center"
+                        IsVisible="False" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

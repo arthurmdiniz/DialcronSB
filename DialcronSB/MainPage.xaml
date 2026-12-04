@@ -6,9 +6,9 @@
 
     <ScrollView>
         <VerticalStackLayout
-            Padding="30,40"
+            Padding="30,16"
             Spacing="14"
-            VerticalOptions="Center">
+            VerticalOptions="Start">
 
             <Image
                 Source="logo.png"
@@ -109,6 +109,14 @@
                 FontSize="{DynamicResource FonteGrande}"
                 Clicked="OnCadastrosClicked"
                 SemanticProperties.Hint="Abre o menu de cadastros"
+                HorizontalOptions="Fill" />
+
+            <Button
+                x:Name="RelatoriosBtn"
+                Text="Relatórios"
+                FontSize="{DynamicResource FonteGrande}"
+                Clicked="OnRelatoriosClicked"
+                SemanticProperties.Hint="Abre os relatórios"
                 HorizontalOptions="Fill" />
 
             <Button
