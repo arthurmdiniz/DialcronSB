@@ -35,9 +35,17 @@
             SemanticProperties.Hint="Verifica se existe uma versao mais recente no GitHub"
             HorizontalOptions="Fill" />
 
+        <VerticalStackLayout Spacing="3">
+            <Label Text="Tamanho do texto" FontAttributes="Bold" />
+            <Picker
+                x:Name="TamanhoPicker"
+                SelectedIndexChanged="OnTamanhoAlterado"
+                SemanticProperties.Hint="Ajusta o tamanho dos textos do aplicativo" />
+        </VerticalStackLayout>
+
         <Label
             x:Name="VersaoLabel"
-            FontSize="12"
+            FontSize="{DynamicResource FonteMini}"
             TextColor="{StaticResource Gray500}"
             HorizontalOptions="Center"
             HorizontalTextAlignment="Center" />

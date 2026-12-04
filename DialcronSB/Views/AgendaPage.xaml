@@ -25,12 +25,12 @@
 
                     <Label
                         x:Name="PendenciasLabel"
-                        FontSize="13"
+                        FontSize="{DynamicResource FonteP}"
                         TextColor="{StaticResource Gray600}" />
 
                     <Button
                         Text="Cadastrar"
-                        FontSize="13"
+                        FontSize="{DynamicResource FonteP}"
                         HorizontalOptions="Start"
                         Clicked="OnPendenciasCadastrarClicked"
                         SemanticProperties.Hint="Abre o menu de cadastros" />
@@ -78,7 +78,7 @@
                     <Label
                         x:Name="ListaVaziaLabel"
                         Text="Nenhum atendimento neste dia"
-                        FontSize="13"
+                        FontSize="{DynamicResource FonteP}"
                         TextColor="{StaticResource Gray500}"
                         HorizontalOptions="Center"
                         IsVisible="False" />
@@ -118,7 +118,7 @@
                                         <Label
                                             Grid.Row="1"
                                             Text="{Binding CelularExibicao}"
-                                            FontSize="12"
+                                            FontSize="{DynamicResource FonteMini}"
                                             TextColor="{StaticResource Gray600}" />
                                     </Grid>
                                 </DataTemplate>
@@ -127,13 +127,13 @@
                         <Label
                             x:Name="ClientesVaziosLabel"
                             Text="Nenhum cliente encontrado"
-                            FontSize="13"
+                            FontSize="{DynamicResource FonteP}"
                             TextColor="{StaticResource Gray500}"
                             HorizontalOptions="Center"
                             IsVisible="False" />
                         <Label
                             x:Name="ClienteSelecionadoLabel"
-                            FontSize="12"
+                            FontSize="{DynamicResource FonteMini}"
                             TextColor="{StaticResource Gray600}"
                             IsVisible="False" />
                     </VerticalStackLayout>
@@ -184,7 +184,7 @@
                         <Label
                             x:Name="ServicosVaziosLabel"
                             Text="Cadastre serviços para selecioná-los"
-                            FontSize="13"
+                            FontSize="{DynamicResource FonteP}"
                             TextColor="{StaticResource Gray500}"
                             HorizontalOptions="Center"
                             IsVisible="False" />
