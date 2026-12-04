@@ -98,11 +98,42 @@ public partial class AgendaPage : ContentPage
 				_servicosDisponiveis.Add(servico);
 
 			ServicosVaziosLabel.IsVisible = _servicosDisponiveis.Count == 0;
+
+			AtualizarPendencias(unidades.Count, clientes.Count, profissionais.Count(p => p.EstaAtivo));
 		}
 		catch (Exception ex)
 		{
 			await DisplayAlertAsync("Agenda", $"Não foi possível carregar os cadastros: {ex.Message}", "OK");
 		}
+	}
+
+	private void AtualizarPendencias(int totalUnidades, int totalClientes, int totalProfissionaisAtivos)
+	{
+		var faltam = new List<string>();
+
+		if (totalUnidades == 0)
+			faltam.Add("unidade");
+		if (_servicosDisponiveis.Count == 0)
+			faltam.Add("serviço");
+		if (totalProfissionaisAtivos == 0)
+			faltam.Add("profissional");
+		if (totalClientes == 0)
+			faltam.Add("cliente");
+
+		PendenciasCard.IsVisible = faltam.Count > 0;
+		SalvarBtn.IsEnabled = faltam.Count == 0;
+
+		PendenciasLabel.Text = faltam.Count switch
+		{
+			0 => string.Empty,
+			1 => $"Para agendar, cadastre: {faltam[0]}.",
+			_ => $"Para agendar, cadastre: {string.Join(", ", faltam.Take(faltam.Count - 1))} e {faltam[^1]}."
+		};
+	}
+
+	private async void OnPendenciasCadastrarClicked(object? sender, EventArgs e)
+	{
+		await Navegacao.IrPara("cadastros");
 	}
 
 	private void AplicarFiltroClientes()

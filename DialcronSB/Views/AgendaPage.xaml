@@ -13,6 +13,31 @@
                 SemanticProperties.HeadingLevel="Level1" />
 
             <Border
+                x:Name="PendenciasCard"
+                IsVisible="False"
+                Padding="16"
+                BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource DarkSurface}}">
+                <VerticalStackLayout Spacing="10">
+                    <Label
+                        Text="Cadastros pendentes"
+                        Style="{StaticResource SubHeadline}"
+                        SemanticProperties.HeadingLevel="Level2" />
+
+                    <Label
+                        x:Name="PendenciasLabel"
+                        FontSize="13"
+                        TextColor="{StaticResource Gray600}" />
+
+                    <Button
+                        Text="Cadastrar"
+                        FontSize="13"
+                        HorizontalOptions="Start"
+                        Clicked="OnPendenciasCadastrarClicked"
+                        SemanticProperties.Hint="Abre o menu de cadastros" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border
                 Padding="16"
                 BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource DarkSurface}}">
                 <VerticalStackLayout Spacing="12">
@@ -181,7 +206,7 @@
                         <Button
                             Grid.Column="0"
                             x:Name="IncluirBtn"
-                            Text="Incluir"
+                            Text="Novo"
                             Clicked="OnIncluirClicked"
                             SemanticProperties.Hint="Prepara um novo atendimento" />
                         <Button

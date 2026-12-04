@@ -146,7 +146,7 @@
                         <Button
                             Grid.Column="0"
                             x:Name="IncluirBtn"
-                            Text="Incluir"
+                            Text="Novo"
                             Clicked="OnIncluirClicked"
                             SemanticProperties.Hint="Prepara uma nova unidade para cadastro" />
                         <Button
