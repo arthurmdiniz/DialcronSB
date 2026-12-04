@@ -5,4 +5,16 @@
     xmlns:maui="using:Microsoft.Maui"
     xmlns:local="using:DialcronSB.WinUI">
 
+    <maui:MauiWinUIApplication.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="#DFA6AF" />
+                    <SolidColorBrush x:Key="SystemControlHighlightListAccentMediumBrush" Color="#DFA6AF" />
+                    <SolidColorBrush x:Key="SystemControlHighlightListAccentHighBrush" Color="#DFA6AF" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </maui:MauiWinUIApplication.Resources>
+
 </maui:MauiWinUIApplication>
