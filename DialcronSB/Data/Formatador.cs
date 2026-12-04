@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Globalization;
+using System.Text;
 
 namespace DialcronSB.Data;
 
@@ -17,7 +18,7 @@ public static class Formatador
         return builder.ToString();
     }
 
-    // Exibição: (11) 91234-5678 / (11) 1234-5678 / (11) / ""
+    // Exibição: (11)9.1234-5678 / (11)1234-5678 / (11) / ""
     public static string Telefone(int? ddd, int? numero)
     {
         var numeroFormatado = NumeroTelefone(numero);
@@ -27,7 +28,7 @@ public static class Formatador
 
         return string.IsNullOrEmpty(numeroFormatado)
             ? $"({ddd})"
-            : $"({ddd}) {numeroFormatado}";
+            : $"({ddd}){numeroFormatado}";
     }
 
     // Exibição do número sozinho (DDD está em outro campo)
@@ -41,7 +42,7 @@ public static class Formatador
         return texto.Length switch
         {
             8 => $"{texto[..4]}-{texto[4..]}",
-            9 => $"{texto[..5]}-{texto[5..]}",
+            9 => $"{texto[0]}.{texto[1..5]}-{texto[5..]}",
             _ => texto
         };
     }
@@ -88,7 +89,7 @@ public static class Formatador
         {
             <= 4 => digitos,
             <= 8 => $"{digitos[..4]}-{digitos[4..]}",
-            _ => $"{digitos[..5]}-{digitos[5..]}"
+            _ => $"{digitos[0]}.{digitos[1..5]}-{digitos[5..]}"
         };
     }
 
@@ -118,5 +119,44 @@ public static class Formatador
             d = d[..8];
 
         return d.Length <= 5 ? d : $"{d[..5]}-{d[5..]}";
+    }
+
+    public static string MascaraData(string? texto)
+    {
+        var d = SomenteDigitos(texto);
+
+        if (d.Length > 8)
+            d = d[..8];
+
+        return d.Length switch
+        {
+            <= 2 => d,
+            <= 4 => $"{d[..2]}/{d[2..]}",
+            _ => $"{d[..2]}/{d[2..4]}/{d[4..]}"
+        };
+    }
+
+    // Banco: yyyy-MM-dd | Tela: dd/MM/yyyy
+    public static string DataParaTela(string? dataBanco)
+    {
+        if (DateTime.TryParseExact(dataBanco, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var data))
+            return data.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+        return dataBanco ?? string.Empty;
+    }
+
+    public static bool TryDataParaBanco(string? dataTela, out string? dataBanco)
+    {
+        dataBanco = null;
+        var digitos = SomenteDigitos(dataTela);
+
+        if (digitos.Length == 0)
+            return true;
+
+        if (!DateTime.TryParseExact(digitos, "ddMMyyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var data))
+            return false;
+
+        dataBanco = data.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return true;
     }
 }

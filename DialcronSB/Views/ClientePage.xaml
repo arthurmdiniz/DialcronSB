@@ -28,7 +28,7 @@
 
                     <Grid ColumnDefinitions="*,*" Padding="0,4">
                         <Label Text="Nome" FontAttributes="Bold" />
-                        <Label Grid.Column="1" Text="E-mail" FontAttributes="Bold" />
+                        <Label Grid.Column="1" Text="Celular" FontAttributes="Bold" />
                     </Grid>
 
                     <CollectionView
@@ -40,7 +40,7 @@
                             <DataTemplate>
                                 <Grid ColumnDefinitions="*,*" Padding="0,8">
                                     <Label Text="{Binding Nome}" />
-                                    <Label Grid.Column="1" Text="{Binding Email}" />
+                                    <Label Grid.Column="1" Text="{Binding CelularExibicao}" />
                                 </Grid>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
@@ -68,61 +68,61 @@
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="Nome" />
+                            <Label Text="Nome" FontAttributes="Bold"/>
                             <Entry x:Name="NomeEntry" Placeholder="Nome completo" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="CPF/CNPJ" />
+                            <Label Text="CPF/CNPJ" FontAttributes="Bold" />
                             <Entry x:Name="CpfCnpjEntry" Placeholder="CPF ou CNPJ" Keyboard="Numeric" TextChanged="OnMascaraDocumento" />
                         </VerticalStackLayout>
                     </Grid>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="Data de nascimento" />
-                            <Entry x:Name="DtaNascimentoEntry" Placeholder="AAAA-MM-DD" />
+                            <Label Text="Data de nascimento" FontAttributes="Bold"/>
+                            <Entry x:Name="DtaNascimentoEntry" Placeholder="DD/MM/AAAA" Keyboard="Numeric" MaxLength="10" TextChanged="OnMascaraData" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Sexo" />
+                            <Label Text="Sexo" FontAttributes="Bold" />
                             <Picker x:Name="SexoPicker" Title="Selecione" />
                         </VerticalStackLayout>
                     </Grid>
 
-                    <Grid ColumnDefinitions="*,2*" ColumnSpacing="12">
+                   <Grid ColumnDefinitions="*,2*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="DDD" />
-                            <Entry x:Name="DddTelefoneEntry" Placeholder="DDD" Keyboard="Numeric" TextChanged="OnMascaraDdd" />
+                            <Label Text="DDD celular" FontAttributes="Bold" />
+                            <Entry x:Name="DddCelularEntry" Placeholder="DDD" Keyboard="Numeric" TextChanged="OnMascaraDdd" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Telefone" />
-                            <Entry x:Name="TelefoneEntry" Placeholder="Telefone" Keyboard="Telephone" TextChanged="OnMascaraTelefone" />
+                            <Label Text="Celular" FontAttributes="Bold" />
+                            <Entry x:Name="CelularEntry" Placeholder="Celular" Keyboard="Telephone" TextChanged="OnMascaraTelefone" />
                         </VerticalStackLayout>
                     </Grid>
 
                     <Grid ColumnDefinitions="*,2*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="DDD celular" />
-                            <Entry x:Name="DddCelularEntry" Placeholder="DDD" Keyboard="Numeric" TextChanged="OnMascaraDdd" />
+                            <Label Text="DDD" FontAttributes="Bold" />
+                            <Entry x:Name="DddTelefoneEntry" Placeholder="DDD" Keyboard="Numeric" TextChanged="OnMascaraDdd" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Celular" />
-                            <Entry x:Name="CelularEntry" Placeholder="Celular" Keyboard="Telephone" TextChanged="OnMascaraTelefone" />
+                            <Label Text="Telefone" FontAttributes="Bold" />
+                            <Entry x:Name="TelefoneEntry" Placeholder="Telefone" Keyboard="Telephone" TextChanged="OnMascaraTelefone" />
                         </VerticalStackLayout>
                     </Grid>
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="E-mail" />
+                            <Label Text="E-mail" FontAttributes="Bold" />
                             <Entry x:Name="EmailEntry" Placeholder="E-mail" Keyboard="Email" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Número" />
+                            <Label Text="Número" FontAttributes="Bold" />
                             <Entry x:Name="NumeroEntry" Placeholder="Nº" Keyboard="Numeric" WidthRequest="100" />
                         </VerticalStackLayout>
                     </Grid>
 
                     <VerticalStackLayout Spacing="3">
-                        <Label Text="Logradouro" />
+                        <Label Text="Logradouro" FontAttributes="Bold" />
                         <Entry x:Name="LogradouroEntry" Placeholder="Endereço" />
                     </VerticalStackLayout>
 

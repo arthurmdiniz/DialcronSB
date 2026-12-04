@@ -63,7 +63,7 @@
                         SemanticProperties.HeadingLevel="Level2" />
 
                     <VerticalStackLayout Spacing="3">
-                        <Label Text="Unidade" />
+                        <Label Text="Unidade" FontAttributes="Bold" />
                         <Picker
                             x:Name="UnidadePicker"
                             Title="Selecione a unidade"
@@ -72,22 +72,22 @@
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="Nome" />
+                            <Label Text="Nome" FontAttributes="Bold" />
                             <Entry x:Name="NomeEntry" Placeholder="Nome do profissional" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Especialidade" />
+                            <Label Text="Especialidade" FontAttributes="Bold" />
                             <Entry x:Name="EspecialidadeEntry" Placeholder="Ex.: Cabeleireiro" />
                         </VerticalStackLayout>
                     </Grid>
 
                     <Grid ColumnDefinitions="*,2*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="DDD celular" />
+                            <Label Text="DDD celular" FontAttributes="Bold" />
                             <Entry x:Name="DddCelularEntry" Placeholder="DDD" Keyboard="Numeric" TextChanged="OnMascaraDdd" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Celular" />
+                            <Label Text="Celular" FontAttributes="Bold" />
                             <Entry x:Name="CelularEntry" Placeholder="Celular" Keyboard="Telephone" TextChanged="OnMascaraTelefone"/>
                         </VerticalStackLayout>
                     </Grid>
@@ -95,11 +95,11 @@
 
                     <Grid ColumnDefinitions="*,2*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="DDD" />
+                            <Label Text="DDD" FontAttributes="Bold" />
                             <Entry x:Name="DddTelefoneEntry" Placeholder="DDD" Keyboard="Numeric" TextChanged="OnMascaraDdd" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Telefone" />
+                            <Label Text="Telefone" FontAttributes="Bold" />
                             <Entry x:Name="TelefoneEntry" Placeholder="Telefone" Keyboard="Telephone" TextChanged="OnMascaraTelefone" />
                         </VerticalStackLayout>
                     </Grid>
@@ -107,11 +107,11 @@
                    
                     <Grid ColumnDefinitions="*,2*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="DDD outros" />
+                            <Label Text="DDD outros" FontAttributes="Bold" />
                             <Entry x:Name="DddOutrosEntry" Placeholder="DDD" Keyboard="Numeric" TextChanged="OnMascaraDdd" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Telefone outros" />
+                            <Label Text="Telefone outros" FontAttributes="Bold" />
                             <Entry x:Name="TelefoneOutrosEntry" Placeholder="Telefone" Keyboard="Telephone" TextChanged="OnMascaraTelefone" />
                         </VerticalStackLayout>
                     </Grid>
