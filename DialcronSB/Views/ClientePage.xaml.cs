@@ -99,6 +99,12 @@ public partial class ClientePage : ContentPage
 				return;
 			}
 
+			if (!Formatador.TryDataParaBanco(DtaNascimentoEntry.Text, out _))
+			{
+				await DisplayAlertAsync("Clientes", "Informe uma data de nascimento válida (DD/MM/AAAA).", "OK");
+				return;
+			}
+
 			var dao = new ClienteDAO(await Database.Instance.InitializeAsync());
 			var cliente = _selecionado ?? new Cliente
 			{
@@ -158,7 +164,7 @@ public partial class ClientePage : ContentPage
 		TituloFormulario.Text = "Dados do cliente";
 		NomeEntry.Text = cliente.Nome;
 		CpfCnpjEntry.Text = cliente.CpfCnpj;
-		DtaNascimentoEntry.Text = cliente.DtaNascimento;
+		DtaNascimentoEntry.Text = Formatador.DataParaTela(cliente.DtaNascimento);
 		SexoPicker.SelectedIndex = cliente.Sexo switch
 		{
 			"M" => 0,
@@ -179,7 +185,8 @@ public partial class ClientePage : ContentPage
 	{
 		cliente.Nome = NomeEntry.Text?.Trim() ?? string.Empty;
 		cliente.CpfCnpj = Conversor.ParaTextoOuNulo(CpfCnpjEntry.Text);
-		cliente.DtaNascimento = Conversor.ParaTextoOuNulo(DtaNascimentoEntry.Text);
+		Formatador.TryDataParaBanco(DtaNascimentoEntry.Text, out var dataNascimento);
+		cliente.DtaNascimento = dataNascimento;
 		cliente.Sexo = SexoPicker.SelectedIndex switch
 		{
 			0 => "M",
@@ -233,5 +240,11 @@ public partial class ClientePage : ContentPage
     {
         if (sender is Entry entry)
             Mascara.Aplicar(entry, Formatador.MascaraCep);
+    }
+
+    private void OnMascaraData(object? sender, TextChangedEventArgs e)
+    {
+        if (sender is Entry entry)
+            Mascara.Aplicar(entry, Formatador.MascaraData);
     }
 }

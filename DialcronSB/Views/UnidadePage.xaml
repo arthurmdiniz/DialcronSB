@@ -62,82 +62,82 @@
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="Nome fantasia" />
+                            <Label Text="Nome fantasia" FontAttributes="Bold" />
                             <Entry x:Name="NomeFantasiaEntry" Placeholder="Nome fantasia" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Razão social" />
+                            <Label Text="Razão social" FontAttributes="Bold" />
                             <Entry x:Name="RazaoSocialEntry" Placeholder="Razão social" />
                         </VerticalStackLayout>
                     </Grid>
 
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="CNPJ" />
+                            <Label Text="CNPJ" FontAttributes="Bold" />
                             <Entry x:Name="CnpjEntry" Placeholder="CNPJ" Keyboard="Numeric" TextChanged="OnMascaraDocumento" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Insc. estadual" />
+                            <Label Text="Insc. estadual" FontAttributes="Bold" />
                             <Entry x:Name="InscEstadualEntry" Placeholder="Insc. estadual" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="2" Spacing="3">
-                            <Label Text="Insc. municipal" />
+                            <Label Text="Insc. municipal" FontAttributes="Bold" />
                             <Entry x:Name="InscMunicipalEntry" Placeholder="Insc. municipal" />
                         </VerticalStackLayout>
                     </Grid>
 
                     <Grid ColumnDefinitions="*,2*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="CEP" />
+                            <Label Text="CEP" FontAttributes="Bold" />
                             <Entry x:Name="CepEntry" Placeholder="CEP" Keyboard="Numeric" TextChanged="OnMascaraCep" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Logradouro" />
+                            <Label Text="Logradouro" FontAttributes="Bold" />
                             <Entry x:Name="LogradouroEntry" Placeholder="Logradouro" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="2" Spacing="3">
-                            <Label Text="Número" />
+                            <Label Text="Número" FontAttributes="Bold" />
                             <Entry x:Name="NumeroEntry" Placeholder="Nº" Keyboard="Numeric" />
                         </VerticalStackLayout>
                     </Grid>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="Bairro" />
+                            <Label Text="Bairro" FontAttributes="Bold" />
                             <Entry x:Name="BairroEntry" Placeholder="Bairro" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Complemento" />
+                            <Label Text="Complemento" FontAttributes="Bold" />
                             <Entry x:Name="ComplementoEntry" Placeholder="Complemento" />
                         </VerticalStackLayout>
                     </Grid>
 
                     <Grid ColumnDefinitions="*,2*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="UF" />
+                            <Label Text="UF" FontAttributes="Bold" />
                             <Entry x:Name="UfEntry" Placeholder="UF" MaxLength="2" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Município" />
+                            <Label Text="Município" FontAttributes="Bold" />
                             <Entry x:Name="MunicipioEntry" Placeholder="Município" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="2" Spacing="3">
-                            <Label Text="País" />
+                            <Label Text="País" FontAttributes="Bold" />
                             <Entry x:Name="PaisEntry" Placeholder="País" />
                         </VerticalStackLayout>
                     </Grid>
 
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="E-mail" />
+                            <Label Text="E-mail" FontAttributes="Bold" />
                             <Entry x:Name="EmailEntry" Placeholder="E-mail" Keyboard="Email" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="DDD" />
+                            <Label Text="DDD" FontAttributes="Bold" />
                             <Entry x:Name="DddEntry" Placeholder="DDD" Keyboard="Numeric" TextChanged="OnMascaraDdd" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="2" Spacing="3">
-                            <Label Text="Telefone" />
+                            <Label Text="Telefone" FontAttributes="Bold" />
                             <Entry x:Name="TelefoneEntry" Placeholder="Telefone" Keyboard="Telephone" TextChanged="OnMascaraTelefone" />
                         </VerticalStackLayout>
                     </Grid>
