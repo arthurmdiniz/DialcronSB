@@ -4,7 +4,7 @@ namespace DialcronSB.Data;
 
 public static class Migracao
 {
-	public const int VersaoAtual = 2;
+	public const int VersaoAtual = 4;
 
 	private const string DdlCadAtendimento = @"CREATE TABLE {0} (
     unidade               INTEGER NOT NULL,
@@ -147,6 +147,12 @@ public static class Migracao
 				if (versao < 2)
 					conn.Execute(DdlAppParametro);
 
+				if (versao < 3)
+					AdicionarValorAtendimentoServico(conn);
+
+				if (versao < 4)
+					conn.Execute("ALTER TABLE bel_atendimento DROP COLUMN dta_criacao");
+
 				conn.Execute($"PRAGMA user_version = {VersaoAtual}");
 			});
 		}
@@ -187,6 +193,12 @@ public static class Migracao
 			DdlBelAtendimentoServico,
 			"unidade, id, atendimento, servico",
 			"(SELECT ba.unidade FROM bel_atendimento ba WHERE ba.id = bel_atendimento_servico.atendimento), id, atendimento, servico");
+	}
+
+	private static void AdicionarValorAtendimentoServico(SQLiteConnection conn)
+	{
+		conn.Execute("ALTER TABLE bel_atendimento_servico ADD COLUMN valor REAL NOT NULL DEFAULT 0");
+		conn.Execute("UPDATE bel_atendimento_servico SET valor = COALESCE((SELECT s.preco FROM bel_servico s WHERE s.id = bel_atendimento_servico.servico), 0)");
 	}
 
 	private static void RecriarTabela(SQLiteConnection conn, string tabela, string ddl, string colunas, string selecao)

@@ -43,7 +43,18 @@ public class AtendimentoDAO
 			.ToListAsync();
 	}
 
-	public async Task InsertAsync(CadAtendimento cabecalho, BelAtendimento atendimento, IEnumerable<int> servicos)
+	public async Task<bool> PossuiValorDivergenteAsync(int atendimentoId)
+	{
+		var divergentes = await _connection.ExecuteScalarAsync<int>(
+			@"SELECT COUNT(*) FROM bel_atendimento_servico x
+			  JOIN bel_servico s ON s.id = x.servico
+			  WHERE x.atendimento = ? AND ABS(x.valor - s.preco) > 0.005",
+			atendimentoId);
+
+		return divergentes > 0;
+	}
+
+	public async Task InsertAsync(CadAtendimento cabecalho, BelAtendimento atendimento, IEnumerable<Servico> servicos)
 	{
 		await _connection.RunInTransactionAsync(conn =>
 		{
@@ -52,22 +63,47 @@ public class AtendimentoDAO
 			atendimento.Atendimento = cabecalho.Id;
 			conn.Insert(atendimento);
 
-			foreach (var servicoId in servicos)
-				conn.Insert(new AtendimentoServico { Unidade = atendimento.Unidade, Atendimento = atendimento.Id, Servico = servicoId });
+			foreach (var servico in servicos)
+				conn.Insert(new AtendimentoServico { Unidade = atendimento.Unidade, Atendimento = atendimento.Id, Servico = servico.Id, Valor = servico.Preco });
 		});
 	}
 
-	public async Task UpdateAsync(CadAtendimento cabecalho, BelAtendimento atendimento, IEnumerable<int> servicos)
+	public async Task UpdateAsync(CadAtendimento cabecalho, BelAtendimento atendimento, IEnumerable<Servico> servicos)
 	{
 		await _connection.RunInTransactionAsync(conn =>
 		{
 			conn.Update(cabecalho);
 			atendimento.Unidade = cabecalho.Unidade;
 			conn.Update(atendimento);
+
+			var valoresGravados = conn.Table<AtendimentoServico>()
+				.Where(s => s.Atendimento == atendimento.Id)
+				.ToList()
+				.GroupBy(s => s.Servico)
+				.ToDictionary(g => g.Key, g => g.First().Valor);
+
 			conn.Execute("DELETE FROM bel_atendimento_servico WHERE atendimento = ?", atendimento.Id);
 
-			foreach (var servicoId in servicos)
-				conn.Insert(new AtendimentoServico { Unidade = atendimento.Unidade, Atendimento = atendimento.Id, Servico = servicoId });
+			foreach (var servico in servicos)
+			{
+				var valor = valoresGravados.TryGetValue(servico.Id, out var gravado) ? gravado : servico.Preco;
+				conn.Insert(new AtendimentoServico { Unidade = atendimento.Unidade, Atendimento = atendimento.Id, Servico = servico.Id, Valor = valor });
+			}
+		});
+	}
+
+	public async Task AtualizarValoresAsync(int atendimentoId)
+	{
+		await _connection.RunInTransactionAsync(conn =>
+		{
+			conn.Execute(
+				@"UPDATE bel_atendimento_servico SET valor = COALESCE((SELECT s.preco FROM bel_servico s WHERE s.id = bel_atendimento_servico.servico), valor)
+				  WHERE atendimento = ?",
+				atendimentoId);
+			conn.Execute(
+				"UPDATE bel_atendimento SET valor = (SELECT COALESCE(SUM(valor), 0) FROM bel_atendimento_servico WHERE atendimento = ?) WHERE id = ?",
+				atendimentoId,
+				atendimentoId);
 		});
 	}
 

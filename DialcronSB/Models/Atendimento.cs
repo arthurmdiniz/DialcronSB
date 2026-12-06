@@ -54,9 +54,6 @@ public class BelAtendimento
 	[Column("dta_atendimento")]
 	public string DtaAtendimento { get; set; } = string.Empty;
 
-	[Column("dta_criacao")]
-	public string? DtaCriacao { get; set; }
-
 	[Column("dta_encerramento")]
 	public string? DtaEncerramento { get; set; }
 
@@ -90,4 +87,7 @@ public class AtendimentoServico
 
 	[Column("servico")]
 	public int Servico { get; set; }
+
+	[Column("valor")]
+	public double Valor { get; set; }
 }
