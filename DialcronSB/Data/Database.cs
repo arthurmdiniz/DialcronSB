@@ -56,7 +56,7 @@ public class Database
 	public async Task ImportarBackupAsync(string caminhoOrigem)
 	{
 		if (!File.Exists(caminhoOrigem))
-			throw new FileNotFoundException("Arquivo de backup nao encontrado.", caminhoOrigem);
+			throw new FileNotFoundException("Arquivo de backup não encontrado.", caminhoOrigem);
 
 		ValidarArquivoSQLite(caminhoOrigem);
 
@@ -81,7 +81,7 @@ public class Database
 		var assinatura = System.Text.Encoding.ASCII.GetString(cabecalho, 0, lidos);
 
 		if (!assinatura.StartsWith("SQLite format 3", StringComparison.Ordinal))
-			throw new InvalidOperationException("O arquivo selecionado nao e um banco de dados SQLite valido.");
+			throw new InvalidOperationException("O arquivo selecionado não é um banco de dados SQLite válido.");
 	}
 
 	private static string BuildDbPath()

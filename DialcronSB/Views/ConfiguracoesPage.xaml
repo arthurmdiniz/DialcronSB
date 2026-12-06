@@ -42,7 +42,7 @@
 
         <Button
             x:Name="ParametrosBtn"
-            Text="Parametros"
+            Text="Parâmetros"
             Clicked="OnParametrosClicked"
             SemanticProperties.Hint="Abre a tela de parametros do aplicativo"
             HorizontalOptions="Fill" />
