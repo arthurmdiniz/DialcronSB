@@ -63,7 +63,7 @@
                         SemanticProperties.HeadingLevel="Level2" />
 
                     <VerticalStackLayout Spacing="3">
-                        <Label Text="Unidade" FontAttributes="Bold" />
+                        <Label Text="Unidade *" FontAttributes="Bold" />
                         <Picker
                             x:Name="UnidadePicker"
                             Title="Selecione a unidade"
@@ -72,7 +72,7 @@
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="Nome" FontAttributes="Bold" />
+                            <Label Text="Nome *" FontAttributes="Bold" />
                             <Entry x:Name="NomeEntry" Placeholder="Nome do profissional" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">

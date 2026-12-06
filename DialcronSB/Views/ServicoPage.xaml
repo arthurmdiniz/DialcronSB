@@ -63,7 +63,7 @@
                         SemanticProperties.HeadingLevel="Level2" />
 
                     <VerticalStackLayout Spacing="3">
-                        <Label Text="Unidade" FontAttributes="Bold" />
+                        <Label Text="Unidade *" FontAttributes="Bold" />
                         <Picker
                             x:Name="UnidadePicker"
                             Title="Selecione a unidade"
@@ -71,7 +71,7 @@
                     </VerticalStackLayout>
 
                     <VerticalStackLayout Spacing="3">
-                        <Label Text="Nome" FontAttributes="Bold" />
+                        <Label Text="Nome *" FontAttributes="Bold" />
                         <Entry x:Name="NomeEntry" Placeholder="Nome do serviço" />
                     </VerticalStackLayout>
 
@@ -81,7 +81,7 @@
                             <Entry x:Name="PrecoEntry" Placeholder="0,00" Keyboard="Numeric" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Duração (minutos)" FontAttributes="Bold" />
+                            <Label Text="Duração (minutos) *" FontAttributes="Bold" />
                             <Entry x:Name="DuracaoEntry" Placeholder="30" Keyboard="Numeric" />
                         </VerticalStackLayout>
                     </Grid>

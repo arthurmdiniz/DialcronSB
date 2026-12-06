@@ -22,18 +22,26 @@ public class UnidadeDAO
 		return await _connection.Table<Unidade>().Where(u => u.IdUnidade == id).FirstOrDefaultAsync();
 	}
 
-	public Task<int> InsertAsync(Unidade unidade)
+	public async Task<int> InsertAsync(Unidade unidade)
 	{
-		return _connection.InsertAsync(unidade);
+		Validar(unidade);
+		return await _connection.InsertAsync(unidade);
 	}
 
-	public Task<int> UpdateAsync(Unidade unidade)
+	public async Task<int> UpdateAsync(Unidade unidade)
 	{
-		return _connection.UpdateAsync(unidade);
+		Validar(unidade);
+		return await _connection.UpdateAsync(unidade);
 	}
 
 	public Task<int> DeleteAsync(Unidade unidade)
 	{
 		return _connection.DeleteAsync(unidade);
+	}
+
+	private static void Validar(Unidade unidade)
+	{
+		if (string.IsNullOrWhiteSpace(unidade.NomeFantasia))
+			throw new ArgumentException("Informe o nome fantasia da unidade.");
 	}
 }

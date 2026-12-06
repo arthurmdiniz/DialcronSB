@@ -56,6 +56,8 @@ public class AtendimentoDAO
 
 	public async Task InsertAsync(CadAtendimento cabecalho, BelAtendimento atendimento, IEnumerable<Servico> servicos)
 	{
+		Validar(cabecalho, atendimento, servicos);
+
 		await _connection.RunInTransactionAsync(conn =>
 		{
 			conn.Insert(cabecalho);
@@ -70,6 +72,8 @@ public class AtendimentoDAO
 
 	public async Task UpdateAsync(CadAtendimento cabecalho, BelAtendimento atendimento, IEnumerable<Servico> servicos)
 	{
+		Validar(cabecalho, atendimento, servicos);
+
 		await _connection.RunInTransactionAsync(conn =>
 		{
 			conn.Update(cabecalho);
@@ -115,5 +119,26 @@ public class AtendimentoDAO
 			conn.Delete(atendimento);
 			conn.Delete(cabecalho);
 		});
+	}
+
+	private static void Validar(CadAtendimento cabecalho, BelAtendimento atendimento, IEnumerable<Servico> servicos)
+	{
+		if (cabecalho.Unidade <= 0)
+			throw new ArgumentException("Selecione a unidade.");
+
+		if (cabecalho.Cliente is null or <= 0)
+			throw new ArgumentException("Selecione o cliente.");
+
+		if (atendimento.Profissional <= 0)
+			throw new ArgumentException("Selecione o profissional.");
+
+		if (!servicos.Any())
+			throw new ArgumentException("Selecione ao menos um serviço.");
+
+		if (string.IsNullOrWhiteSpace(atendimento.DtaAtendimento))
+			throw new ArgumentException("Informe a data e a hora do atendimento.");
+
+		if (string.IsNullOrWhiteSpace(atendimento.Situacao))
+			throw new ArgumentException("Selecione a situação do atendimento.");
 	}
 }

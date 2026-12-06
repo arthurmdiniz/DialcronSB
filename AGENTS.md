@@ -46,6 +46,7 @@
 - Manter logica de negocios simples, concentrada nos DAOs
 - Comentarios APENAS quando solicitado pelo usuario
 - Nao adicionar emojis nos arquivos
+- Campos obrigatorios: rotulo com ` *` na tela e validacao no DAO (`Validar`, lanca `ArgumentException`). Obrigatorios: Unidade (nome fantasia), Cliente (nome), Servico (unidade, nome, duracao), Profissional (unidade, nome) e Agenda (unidade, cliente, profissional, ao menos um servico, data, hora, situacao)
 
 ## Estrutura de Arquivos
 
