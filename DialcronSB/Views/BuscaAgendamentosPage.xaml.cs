@@ -115,13 +115,21 @@ public partial class BuscaAgendamentosPage : ContentPage
 			var profissional = (ProfissionalPicker.SelectedItem as Profissional)?.Id;
 			var cliente = _clienteSelecionado?.IdCliente;
 
-			var dao = new RelatorioDAO(await Database.Instance.InitializeAsync());
+			var connection = await Database.Instance.InitializeAsync();
+			var dao = new RelatorioDAO(connection);
 			var lista = await dao.BuscarAgendamentosAsync(dataInicial, dataFinal, unidade, profissional, cliente, MostrarCanceladosCheck.IsChecked);
+			var mostrarProfissional = await new ParametroDAO(connection).GetSimNaoAsync(ParametroDAO.MostrarProfissionalAgenda, true);
+			var larguraProfissional = mostrarProfissional ? GridLength.Star : new GridLength(0);
+
+			CabecalhoProfissionalColuna.Width = larguraProfissional;
+			CabecalhoProfissionalLabel.IsVisible = mostrarProfissional;
 
 			foreach (var item in lista)
 			{
 				item.Servicos = string.Join(", ", await dao.GetNomesServicosAsync(item.Id));
 				item.MostrarData = cliente is not null;
+				item.MostrarProfissional = mostrarProfissional;
+				item.LarguraProfissional = larguraProfissional;
 			}
 
 			_resultado.Clear();

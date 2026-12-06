@@ -1,5 +1,6 @@
 using System.Globalization;
 using DialcronSB.Data;
+using Microsoft.Maui.Layouts;
 using SQLite;
 
 namespace DialcronSB.Models;
@@ -23,6 +24,12 @@ public class RelatorioAgendamento
 
 	[Ignore]
 	public bool MostrarData { get; set; }
+
+	[Ignore]
+	public bool MostrarProfissional { get; set; } = true;
+
+	[Ignore]
+	public GridLength LarguraProfissional { get; set; } = GridLength.Star;
 
 	[Ignore]
 	public string HorarioExibicao => MostrarData

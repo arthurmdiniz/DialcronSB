@@ -129,10 +129,16 @@
                         FontAttributes="Bold"
                         IsVisible="False" />
 
-                    <Grid ColumnDefinitions="110,*,*,Auto" ColumnSpacing="8" Padding="0,4">
+                    <Grid ColumnSpacing="8" Padding="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition x:Name="CabecalhoProfissionalColuna" Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
                         <Label Text="Horário" FontAttributes="Bold" />
                         <Label Grid.Column="1" Text="Cliente" FontAttributes="Bold" />
-                        <Label Grid.Column="2" Text="Profissional" FontAttributes="Bold" />
+                        <Label Grid.Column="2" x:Name="CabecalhoProfissionalLabel" Text="Profissional" FontAttributes="Bold" />
                         <Label Grid.Column="3" Text="Situação" FontAttributes="Bold" />
                     </Grid>
 
@@ -154,10 +160,16 @@
                         </CollectionView.GroupHeaderTemplate>
                         <CollectionView.ItemTemplate>
                             <DataTemplate>
-                                <Grid ColumnDefinitions="110,*,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" Padding="0,6" Style="{StaticResource ItemListaSelecao}">
+                                <Grid RowDefinitions="Auto,Auto" ColumnSpacing="8" Padding="0,6" Style="{StaticResource ItemListaSelecao}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="{Binding LarguraProfissional}" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
                                     <Label Grid.Row="0" Text="{Binding HorarioExibicao}" />
                                     <Label Grid.Row="0" Grid.Column="1" Text="{Binding ClienteExibicao}" />
-                                    <Label Grid.Row="0" Grid.Column="2" Text="{Binding NomeProfissional}" />
+                                    <Label Grid.Row="0" Grid.Column="2" Text="{Binding NomeProfissional}" IsVisible="{Binding MostrarProfissional}" />
                                     <Label Grid.Row="0" Grid.Column="3" Text="{Binding SituacaoTexto}" />
                                     <Label
                                         Grid.Row="1"
