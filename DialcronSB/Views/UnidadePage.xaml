@@ -62,7 +62,7 @@
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="Nome fantasia" FontAttributes="Bold" />
+                            <Label Text="Nome fantasia *" FontAttributes="Bold" />
                             <Entry x:Name="NomeFantasiaEntry" Placeholder="Nome fantasia" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">

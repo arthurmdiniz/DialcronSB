@@ -22,18 +22,26 @@ public class ClienteDAO
 		return await _connection.Table<Cliente>().Where(c => c.IdCliente == id).FirstOrDefaultAsync();
 	}
 
-	public Task<int> InsertAsync(Cliente cliente)
+	public async Task<int> InsertAsync(Cliente cliente)
 	{
-		return _connection.InsertAsync(cliente);
+		Validar(cliente);
+		return await _connection.InsertAsync(cliente);
 	}
 
-	public Task<int> UpdateAsync(Cliente cliente)
+	public async Task<int> UpdateAsync(Cliente cliente)
 	{
-		return _connection.UpdateAsync(cliente);
+		Validar(cliente);
+		return await _connection.UpdateAsync(cliente);
 	}
 
 	public Task<int> DeleteAsync(Cliente cliente)
 	{
 		return _connection.DeleteAsync(cliente);
+	}
+
+	private static void Validar(Cliente cliente)
+	{
+		if (string.IsNullOrWhiteSpace(cliente.Nome))
+			throw new ArgumentException("Informe o nome do cliente.");
 	}
 }
