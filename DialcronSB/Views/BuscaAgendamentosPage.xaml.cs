@@ -119,7 +119,10 @@ public partial class BuscaAgendamentosPage : ContentPage
 			var lista = await dao.BuscarAgendamentosAsync(dataInicial, dataFinal, unidade, profissional, cliente, MostrarCanceladosCheck.IsChecked);
 
 			foreach (var item in lista)
+			{
 				item.Servicos = string.Join(", ", await dao.GetNomesServicosAsync(item.Id));
+				item.MostrarData = cliente is not null;
+			}
 
 			_resultado.Clear();
 			if (cliente is null)

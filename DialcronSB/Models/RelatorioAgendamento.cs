@@ -22,7 +22,12 @@ public class RelatorioAgendamento
 	public string Servicos { get; set; } = string.Empty;
 
 	[Ignore]
-	public string HoraExibicao => Formatador.HoraParaTela(DtaAtendimento);
+	public bool MostrarData { get; set; }
+
+	[Ignore]
+	public string HorarioExibicao => MostrarData
+		? Formatador.DataHoraParaTela(DtaAtendimento)
+		: Formatador.HoraParaTela(DtaAtendimento);
 
 	[Ignore]
 	public string ClienteExibicao => string.IsNullOrWhiteSpace(NomeCliente) ? "(sem cliente)" : NomeCliente;

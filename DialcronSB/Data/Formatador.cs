@@ -154,6 +154,15 @@ public static class Formatador
         return dataHoraBanco ?? string.Empty;
     }
 
+    // Banco: yyyy-MM-dd HH:mm:ss | Tela: dd/MM/yyyy HH:mm
+    public static string DataHoraParaTela(string? dataHoraBanco)
+    {
+        if (DateTime.TryParse(dataHoraBanco, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dataHora))
+            return dataHora.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+
+        return dataHoraBanco ?? string.Empty;
+    }
+
     public static bool TryDataParaBanco(string? dataTela, out string? dataBanco)
     {
         dataBanco = null;
