@@ -26,7 +26,7 @@ public class AtendimentoDAO
 		var fim = FormatarDataHora(dia.Date.AddDays(1));
 
 		return _connection.QueryAsync<BelAtendimento>(
-			"SELECT * FROM bel_atendimento WHERE dta_atendimento >= ? AND dta_atendimento < ? ORDER BY dta_atendimento",
+			"SELECT * FROM bel_atendimento WHERE dta_atendimento >= ? AND dta_atendimento < ? AND situacao <> 'c' ORDER BY dta_atendimento",
 			inicio,
 			fim);
 	}
