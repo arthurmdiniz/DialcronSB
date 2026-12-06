@@ -291,7 +291,7 @@ public partial class AgendaPage : ContentPage
 				return;
 			}
 
-			var servicos = ServicosCollection.SelectedItems.OfType<Servico>().Select(s => s.Id).ToList();
+			var servicos = ServicosCollection.SelectedItems.OfType<Servico>().ToList();
 
 			if (servicos.Count == 0)
 			{
@@ -360,6 +360,38 @@ public partial class AgendaPage : ContentPage
 		}
 	}
 
+	private async void OnAtualizarValoresClicked(object? sender, EventArgs e)
+	{
+		if (_selecionado is null)
+			return;
+
+		var idAtendimento = _selecionado.Atendimento.Id;
+
+		var confirmar = await DisplayAlertAsync(
+			"Atualizar valores",
+			"Atualizar o valor deste atendimento com o preço atual dos serviços?",
+			"Sim",
+			"Não");
+
+		if (!confirmar)
+			return;
+
+		try
+		{
+			var dao = new AtendimentoDAO(await Database.Instance.InitializeAsync());
+			await dao.AtualizarValoresAsync(idAtendimento);
+
+			await CarregarDiaAsync();
+
+			var atualizado = _atendimentos.FirstOrDefault(a => a.Atendimento.Id == idAtendimento);
+			AtendimentosCollection.SelectedItem = atualizado;
+		}
+		catch (Exception ex)
+		{
+			await DisplayAlertAsync("Atualizar valores", $"Não foi possível atualizar: {ex.Message}", "OK");
+		}
+	}
+
 	private async void OnExcluirClicked(object? sender, EventArgs e)
 	{
 		if (_selecionado is null)
@@ -411,6 +443,9 @@ public partial class AgendaPage : ContentPage
 			DataPicker.Date = dataHora.Date;
 			HoraPicker.Time = dataHora.TimeOfDay;
 			ValorEntry.Text = item.Atendimento.Valor.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+			var divergente = await new AtendimentoDAO(connection).PossuiValorDivergenteAsync(item.Atendimento.Id);
+			AlertaValorLabel.IsVisible = divergente;
+			AtualizarValoresBtn.IsVisible = divergente && item.Atendimento.Situacao is not ("f" or "c");
 			PagoSwitch.IsToggled = item.Atendimento.Pago == 1;
 			ObservacaoEntry.Text = item.Atendimento.Observacao;
 
@@ -441,6 +476,8 @@ public partial class AgendaPage : ContentPage
 		DataPicker.Date = DiaPicker.Date;
 		HoraPicker.Time = TimeSpan.FromHours(DateTime.Now.Hour);
 		ValorEntry.Text = string.Empty;
+		AlertaValorLabel.IsVisible = false;
+		AtualizarValoresBtn.IsVisible = false;
 		PagoSwitch.IsToggled = false;
 		ObservacaoEntry.Text = string.Empty;
 		ServicosCollection.SelectedItems.Clear();
