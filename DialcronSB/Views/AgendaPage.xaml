@@ -89,6 +89,13 @@
                         </CollectionView.ItemTemplate>
                     </CollectionView>
 
+                    <Button
+                        Text="Atualizar valores"
+                        FontSize="{DynamicResource FonteP}"
+                        HorizontalOptions="End"
+                        Clicked="OnAtualizarValoresClicked"
+                        SemanticProperties.Hint="Atualiza o valor dos atendimentos em aberto com o preço atual dos serviços" />
+
                     <Label
                         x:Name="ListaVaziaLabel"
                         Text="Nenhum atendimento neste dia"
@@ -174,7 +181,17 @@
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="2" Spacing="3">
                             <Label Text="Valor (R$)" FontAttributes="Bold" />
-                            <Entry x:Name="ValorEntry" Placeholder="0,00" Keyboard="Numeric" />
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                <Label
+                                    x:Name="AlertaValorLabel"
+                                    Text="!"
+                                    FontAttributes="Bold"
+                                    TextColor="{StaticResource Atencao}"
+                                    VerticalOptions="Center"
+                                    IsVisible="False"
+                                    SemanticProperties.Description="Valor difere do preço atual do serviço" />
+                                <Entry Grid.Column="1" x:Name="ValorEntry" Placeholder="0,00" Keyboard="Numeric" />
+                            </Grid>
                         </VerticalStackLayout>
                     </Grid>
 
