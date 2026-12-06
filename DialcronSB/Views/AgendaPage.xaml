@@ -53,10 +53,17 @@
                             DateSelected="OnDiaSelecionado" />
                     </Grid>
 
-                    <Grid ColumnDefinitions="90,*,Auto" Padding="0,4">
+                    <Grid x:Name="CabecalhoGrid" ColumnSpacing="8" Padding="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition x:Name="CabecalhoProfissionalColuna" Width="0" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
                         <Label Text="Horário" FontAttributes="Bold" />
                         <Label Grid.Column="1" Text="Cliente" FontAttributes="Bold" />
-                        <Label Grid.Column="2" Text="Situação" FontAttributes="Bold" />
+                        <Label Grid.Column="2" x:Name="CabecalhoProfissionalLabel" Text="Profissional" FontAttributes="Bold" IsVisible="False" />
+                        <Label Grid.Column="3" Text="Situação" FontAttributes="Bold" />
                     </Grid>
 
                     <CollectionView
@@ -66,10 +73,17 @@
                         SelectionChanged="OnAtendimentoSelecionado">
                         <CollectionView.ItemTemplate>
                             <DataTemplate>
-                                <Grid ColumnDefinitions="90,*,Auto" ColumnSpacing="8" Padding="0,8">
+                                <Grid ColumnSpacing="8" Padding="0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="90" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="{Binding LarguraProfissional}" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
                                     <Label Text="{Binding Horario}" />
                                     <Label Grid.Column="1" Text="{Binding NomeCliente}" />
-                                    <Label Grid.Column="2" Text="{Binding SituacaoTexto}" />
+                                    <Label Grid.Column="2" Text="{Binding NomeProfissional}" IsVisible="{Binding MostrarProfissional}" />
+                                    <Label Grid.Column="3" Text="{Binding SituacaoTexto}" />
                                 </Grid>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>

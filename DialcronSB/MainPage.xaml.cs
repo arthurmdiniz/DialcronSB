@@ -18,6 +18,7 @@ public partial class MainPage : ContentPage
 		try
 		{
 			var connection = await Database.Instance.InitializeAsync();
+			await TamanhoTexto.AplicarAsync(connection);
 			await AtualizarPrimeirosPassosAsync(connection);
 		}
 		catch (Exception ex)

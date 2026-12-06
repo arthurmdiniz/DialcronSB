@@ -4,7 +4,7 @@ namespace DialcronSB.Data;
 
 public static class Migracao
 {
-	public const int VersaoAtual = 1;
+	public const int VersaoAtual = 2;
 
 	private const string DdlCadAtendimento = @"CREATE TABLE {0} (
     unidade               INTEGER NOT NULL,
@@ -85,6 +85,11 @@ public static class Migracao
     FOREIGN KEY (servico) REFERENCES bel_servico(id)
 )";
 
+	private const string DdlAppParametro = @"CREATE TABLE IF NOT EXISTS app_parametro (
+    chave  TEXT PRIMARY KEY NOT NULL,
+    valor  TEXT NOT NULL
+)";
+
 	private static readonly string[] Indices =
 	[
 		"CREATE INDEX IF NOT EXISTS idx_bel_atendimento_unidade ON bel_atendimento(unidade)",
@@ -126,15 +131,21 @@ public static class Migracao
 		{
 			await connection.RunInTransactionAsync(conn =>
 			{
-				RecriarCadAtendimento(conn);
-				RecriarTabela(conn, "bel_servico", DdlBelServico, "unidade, id, nome, preco, duracao_minutos, ativo", "unidade, id, nome, preco, duracao_minutos, ativo");
-				RecriarTabela(conn, "bel_profissional", DdlBelProfissional, "unidade, id, nome, especialidade, ddd_telefone, telefone, ddd_celular, celular, ddd_outros, telefone_outros, ativo", "unidade, id, nome, especialidade, ddd_telefone, telefone, ddd_celular, celular, ddd_outros, telefone_outros, ativo");
-				RecriarTabela(conn, "bel_tipo_atendimento", DdlBelTipoAtendimento, "unidade, id, des_tipo_atendimento, ativo", "unidade, id, des_tipo_atendimento, ativo");
-				RecriarBelAtendimento(conn);
-				RecriarBelAtendimentoServico(conn);
+				if (versao < 1)
+				{
+					RecriarCadAtendimento(conn);
+					RecriarTabela(conn, "bel_servico", DdlBelServico, "unidade, id, nome, preco, duracao_minutos, ativo", "unidade, id, nome, preco, duracao_minutos, ativo");
+					RecriarTabela(conn, "bel_profissional", DdlBelProfissional, "unidade, id, nome, especialidade, ddd_telefone, telefone, ddd_celular, celular, ddd_outros, telefone_outros, ativo", "unidade, id, nome, especialidade, ddd_telefone, telefone, ddd_celular, celular, ddd_outros, telefone_outros, ativo");
+					RecriarTabela(conn, "bel_tipo_atendimento", DdlBelTipoAtendimento, "unidade, id, des_tipo_atendimento, ativo", "unidade, id, des_tipo_atendimento, ativo");
+					RecriarBelAtendimento(conn);
+					RecriarBelAtendimentoServico(conn);
 
-				foreach (var indice in Indices)
-					conn.Execute(indice);
+					foreach (var indice in Indices)
+						conn.Execute(indice);
+				}
+
+				if (versao < 2)
+					conn.Execute(DdlAppParametro);
 
 				conn.Execute($"PRAGMA user_version = {VersaoAtual}");
 			});

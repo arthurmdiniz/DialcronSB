@@ -19,6 +19,8 @@ public sealed class AtendimentoItem
 	public required string NomeCliente { get; init; }
 	public required string NomeProfissional { get; init; }
 	public required string SituacaoTexto { get; init; }
+	public required bool MostrarProfissional { get; init; }
+	public required GridLength LarguraProfissional { get; init; }
 }
 
 public partial class AgendaPage : ContentPage
@@ -195,6 +197,11 @@ public partial class AgendaPage : ContentPage
 			var cabecalhos = (await dao.GetCabecalhosAsync()).ToDictionary(c => c.Id);
 			var clientes = (await new ClienteDAO(connection).GetAllAsync()).ToDictionary(c => c.IdCliente);
 			var profissionais = (await new ProfissionalDAO(connection).GetAllAsync()).ToDictionary(p => p.Id);
+			var mostrarProfissional = await new ParametroDAO(connection).GetSimNaoAsync(ParametroDAO.MostrarProfissionalAgenda, true);
+			var larguraProfissional = mostrarProfissional ? GridLength.Star : new GridLength(0);
+
+			CabecalhoProfissionalColuna.Width = larguraProfissional;
+			CabecalhoProfissionalLabel.IsVisible = mostrarProfissional;
 
 			_atendimentos.Clear();
 
@@ -212,7 +219,9 @@ public partial class AgendaPage : ContentPage
 					Horario = DateTime.Parse(atendimento.DtaAtendimento, System.Globalization.CultureInfo.InvariantCulture).ToString("HH:mm"),
 					NomeCliente = cabecalho.Cliente is int idCliente && clientes.TryGetValue(idCliente, out var cliente) ? cliente.Nome : "-",
 					NomeProfissional = profissionais.TryGetValue(atendimento.Profissional, out var profissional) ? profissional.Nome : "-",
-					SituacaoTexto = _situacoes.FirstOrDefault(s => s.Codigo == atendimento.Situacao)?.Texto ?? atendimento.Situacao
+					SituacaoTexto = _situacoes.FirstOrDefault(s => s.Codigo == atendimento.Situacao)?.Texto ?? atendimento.Situacao,
+					MostrarProfissional = mostrarProfissional,
+					LarguraProfissional = larguraProfissional
 				});
 			}
 
