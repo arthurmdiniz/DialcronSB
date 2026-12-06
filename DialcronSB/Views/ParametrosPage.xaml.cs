@@ -33,7 +33,7 @@ public partial class ParametrosPage : ContentPage
 		}
 		catch (Exception ex)
 		{
-			await DisplayAlertAsync("Parametros", $"Nao foi possivel carregar: {ex.Message}", "OK");
+			await DisplayAlertAsync("Parâmetros", $"Não foi possível carregar: {ex.Message}", "OK");
 		}
 		finally
 		{
@@ -52,7 +52,7 @@ public partial class ParametrosPage : ContentPage
 		}
 		catch (Exception ex)
 		{
-			await DisplayAlertAsync("Parametros", $"Nao foi possivel salvar: {ex.Message}", "OK");
+			await DisplayAlertAsync("Parâmetros", $"Não foi possível salvar: {ex.Message}", "OK");
 		}
 	}
 
@@ -68,7 +68,7 @@ public partial class ParametrosPage : ContentPage
 		}
 		catch (Exception ex)
 		{
-			await DisplayAlertAsync("Parametros", $"Nao foi possivel salvar: {ex.Message}", "OK");
+			await DisplayAlertAsync("Parâmetros", $"Não foi possível salvar: {ex.Message}", "OK");
 		}
 	}
 }
