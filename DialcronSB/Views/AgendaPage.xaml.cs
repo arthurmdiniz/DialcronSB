@@ -362,20 +362,14 @@ public partial class AgendaPage : ContentPage
 
 	private async void OnAtualizarValoresClicked(object? sender, EventArgs e)
 	{
-		var idsAbertos = _atendimentos
-			.Where(a => a.Atendimento.Situacao is not ("f" or "c"))
-			.Select(a => a.Atendimento.Id)
-			.ToList();
-
-		if (idsAbertos.Count == 0)
-		{
-			await DisplayAlertAsync("Atualizar valores", "Não há atendimentos em aberto neste dia.", "OK");
+		if (_selecionado is null)
 			return;
-		}
+
+		var idAtendimento = _selecionado.Atendimento.Id;
 
 		var confirmar = await DisplayAlertAsync(
 			"Atualizar valores",
-			$"Atualizar os valores de {idsAbertos.Count} atendimento(s) com o preço atual dos serviços?",
+			"Atualizar o valor deste atendimento com o preço atual dos serviços?",
 			"Sim",
 			"Não");
 
@@ -385,12 +379,12 @@ public partial class AgendaPage : ContentPage
 		try
 		{
 			var dao = new AtendimentoDAO(await Database.Instance.InitializeAsync());
-			await dao.AtualizarValoresAsync(idsAbertos);
+			await dao.AtualizarValoresAsync(idAtendimento);
 
-			AtendimentosCollection.SelectedItem = null;
-			_selecionado = null;
-			LimparFormulario();
 			await CarregarDiaAsync();
+
+			var atualizado = _atendimentos.FirstOrDefault(a => a.Atendimento.Id == idAtendimento);
+			AtendimentosCollection.SelectedItem = atualizado;
 		}
 		catch (Exception ex)
 		{
@@ -449,7 +443,9 @@ public partial class AgendaPage : ContentPage
 			DataPicker.Date = dataHora.Date;
 			HoraPicker.Time = dataHora.TimeOfDay;
 			ValorEntry.Text = item.Atendimento.Valor.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
-			AlertaValorLabel.IsVisible = await new AtendimentoDAO(connection).PossuiValorDivergenteAsync(item.Atendimento.Id);
+			var divergente = await new AtendimentoDAO(connection).PossuiValorDivergenteAsync(item.Atendimento.Id);
+			AlertaValorLabel.IsVisible = divergente;
+			AtualizarValoresBtn.IsVisible = divergente && item.Atendimento.Situacao is not ("f" or "c");
 			PagoSwitch.IsToggled = item.Atendimento.Pago == 1;
 			ObservacaoEntry.Text = item.Atendimento.Observacao;
 
@@ -481,6 +477,7 @@ public partial class AgendaPage : ContentPage
 		HoraPicker.Time = TimeSpan.FromHours(DateTime.Now.Hour);
 		ValorEntry.Text = string.Empty;
 		AlertaValorLabel.IsVisible = false;
+		AtualizarValoresBtn.IsVisible = false;
 		PagoSwitch.IsToggled = false;
 		ObservacaoEntry.Text = string.Empty;
 		ServicosCollection.SelectedItems.Clear();
