@@ -7,6 +7,7 @@
 
     <HorizontalStackLayout HorizontalOptions="Start" VerticalOptions="Center" Spacing="0">
         <Button
+            x:Name="BotaoVoltar"
             Text="←"
             FontSize="24"
             BackgroundColor="Transparent"
