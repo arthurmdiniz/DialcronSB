@@ -22,9 +22,7 @@ public class RelatorioAgendamento
 	public string Servicos { get; set; } = string.Empty;
 
 	[Ignore]
-	public string HoraExibicao => DateTime.TryParseExact(DtaAtendimento, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var data)
-		? data.ToString("HH:mm", CultureInfo.InvariantCulture)
-		: DtaAtendimento;
+	public string HoraExibicao => Formatador.HoraParaTela(DtaAtendimento);
 
 	[Ignore]
 	public string ClienteExibicao => string.IsNullOrWhiteSpace(NomeCliente) ? "(sem cliente)" : NomeCliente;
