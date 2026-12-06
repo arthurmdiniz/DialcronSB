@@ -8,12 +8,15 @@ namespace DialcronSB.Views;
 
 public sealed class GrupoDia : List<RelatorioAgendamento>
 {
-	public GrupoDia(string titulo, IEnumerable<RelatorioAgendamento> itens) : base(itens)
+	public GrupoDia(string titulo, bool mostrarCabecalho, IEnumerable<RelatorioAgendamento> itens) : base(itens)
 	{
 		Titulo = titulo;
+		MostrarCabecalho = mostrarCabecalho;
 	}
 
 	public string Titulo { get; }
+
+	public bool MostrarCabecalho { get; }
 }
 
 public partial class BuscaAgendamentosPage : ContentPage
@@ -119,8 +122,15 @@ public partial class BuscaAgendamentosPage : ContentPage
 				item.Servicos = string.Join(", ", await dao.GetNomesServicosAsync(item.Id));
 
 			_resultado.Clear();
-			foreach (var grupo in lista.GroupBy(a => a.DtaAtendimento[..10]))
-				_resultado.Add(new GrupoDia(Formatador.DataParaTela(grupo.Key), grupo));
+			if (cliente is null)
+			{
+				foreach (var grupo in lista.GroupBy(a => a.DtaAtendimento[..10]))
+					_resultado.Add(new GrupoDia(Formatador.DataParaTela(grupo.Key), true, grupo));
+			}
+			else
+			{
+				_resultado.Add(new GrupoDia(string.Empty, false, lista));
+			}
 
 			var total = lista.Sum(a => a.Valor);
 			TotaisLabel.Text = $"{lista.Count} atendimento(s) - Total R$ {total.ToString("N2", CultureInfo.InvariantCulture)}";

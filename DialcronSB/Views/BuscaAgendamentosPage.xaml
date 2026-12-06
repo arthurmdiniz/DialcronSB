@@ -146,6 +146,9 @@
                                 <Label
                                     Text="{Binding Titulo}"
                                     Style="{StaticResource SubHeadline}"
+                                    HorizontalOptions="Start"
+                                    HorizontalTextAlignment="Start"
+                                    IsVisible="{Binding MostrarCabecalho}"
                                     Padding="0,12,0,0" />
                             </DataTemplate>
                         </CollectionView.GroupHeaderTemplate>
