@@ -7,15 +7,6 @@
 
     <HorizontalStackLayout HorizontalOptions="Start" VerticalOptions="Center" Spacing="0">
         <Button
-            x:Name="BotaoVoltar"
-            Text="←"
-            FontSize="24"
-            BackgroundColor="Transparent"
-            TextColor="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource SecondaryDarkText}}"
-            Padding="10,0"
-            Clicked="OnVoltarClicked"
-            SemanticProperties.Hint="Volta para a tela anterior" />
-        <Button
             Text="⌂"
             FontSize="24"
             BackgroundColor="Transparent"
