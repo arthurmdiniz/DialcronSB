@@ -89,13 +89,6 @@
                         </CollectionView.ItemTemplate>
                     </CollectionView>
 
-                    <Button
-                        Text="Atualizar valores"
-                        FontSize="{DynamicResource FonteP}"
-                        HorizontalOptions="End"
-                        Clicked="OnAtualizarValoresClicked"
-                        SemanticProperties.Hint="Atualiza o valor dos atendimentos em aberto com o preço atual dos serviços" />
-
                     <Label
                         x:Name="ListaVaziaLabel"
                         Text="Nenhum atendimento neste dia"
@@ -224,6 +217,13 @@
                     <HorizontalStackLayout Spacing="12">
                         <Label Text="Pago" VerticalOptions="Center" />
                         <Switch x:Name="PagoSwitch" IsToggled="False" />
+                        <Button
+                            x:Name="AtualizarValoresBtn"
+                            Text="Atualizar valores"
+                            FontSize="{DynamicResource FonteP}"
+                            IsVisible="False"
+                            Clicked="OnAtualizarValoresClicked"
+                            SemanticProperties.Hint="Atualiza o valor deste atendimento com o preço atual dos serviços" />
                     </HorizontalStackLayout>
 
                     <VerticalStackLayout Spacing="3">

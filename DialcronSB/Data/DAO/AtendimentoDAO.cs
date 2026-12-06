@@ -92,21 +92,18 @@ public class AtendimentoDAO
 		});
 	}
 
-	public async Task AtualizarValoresAsync(IEnumerable<int> atendimentoIds)
+	public async Task AtualizarValoresAsync(int atendimentoId)
 	{
 		await _connection.RunInTransactionAsync(conn =>
 		{
-			foreach (var atendimentoId in atendimentoIds)
-			{
-				conn.Execute(
-					@"UPDATE bel_atendimento_servico SET valor = COALESCE((SELECT s.preco FROM bel_servico s WHERE s.id = bel_atendimento_servico.servico), valor)
-					  WHERE atendimento = ?",
-					atendimentoId);
-				conn.Execute(
-					"UPDATE bel_atendimento SET valor = (SELECT COALESCE(SUM(valor), 0) FROM bel_atendimento_servico WHERE atendimento = ?) WHERE id = ?",
-					atendimentoId,
-					atendimentoId);
-			}
+			conn.Execute(
+				@"UPDATE bel_atendimento_servico SET valor = COALESCE((SELECT s.preco FROM bel_servico s WHERE s.id = bel_atendimento_servico.servico), valor)
+				  WHERE atendimento = ?",
+				atendimentoId);
+			conn.Execute(
+				"UPDATE bel_atendimento SET valor = (SELECT COALESCE(SUM(valor), 0) FROM bel_atendimento_servico WHERE atendimento = ?) WHERE id = ?",
+				atendimentoId,
+				atendimentoId);
 		});
 	}
 
