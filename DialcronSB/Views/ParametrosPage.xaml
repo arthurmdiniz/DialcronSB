@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DialcronSB.Views.ParametrosPage"
+             Title="Parametros">
+
+    <VerticalStackLayout
+        Padding="30,0"
+        Spacing="15"
+        VerticalOptions="Center">
+
+        <Label
+            Text="Parametros"
+            Style="{StaticResource Headline}"
+            SemanticProperties.HeadingLevel="Level1" />
+
+        <VerticalStackLayout Spacing="3">
+            <Label Text="Tamanho da fonte" FontAttributes="Bold" />
+            <Picker
+                x:Name="TamanhoPicker"
+                ItemDisplayBinding="{Binding Texto}"
+                SelectedIndexChanged="OnTamanhoAlterado"
+                SemanticProperties.Hint="Ajusta o tamanho dos textos do aplicativo" />
+        </VerticalStackLayout>
+
+        <HorizontalStackLayout Spacing="12">
+            <Label Text="Mostrar profissional no grid da Agenda" VerticalOptions="Center" />
+            <Switch
+                x:Name="MostrarProfissionalSwitch"
+                Toggled="OnMostrarProfissionalAlterado"
+                SemanticProperties.Hint="Exibe o profissional em cada atendimento da Agenda" />
+        </HorizontalStackLayout>
+
+    </VerticalStackLayout>
+
+</ContentPage>

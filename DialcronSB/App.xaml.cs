@@ -13,7 +13,6 @@ public partial class App : Application
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		TamanhoTexto.Aplicar();
 		return new Window(new AppShell());
 	}
 }
