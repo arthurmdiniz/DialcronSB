@@ -90,4 +90,7 @@ public class AtendimentoServico
 
 	[Column("servico")]
 	public int Servico { get; set; }
+
+	[Column("valor")]
+	public double Valor { get; set; }
 }
