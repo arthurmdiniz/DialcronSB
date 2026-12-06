@@ -6,16 +6,28 @@ using DialcronSB.Models;
 
 namespace DialcronSB.Views;
 
+public sealed class GrupoDia : List<RelatorioAgendamento>
+{
+	public GrupoDia(string titulo, IEnumerable<RelatorioAgendamento> itens) : base(itens)
+	{
+		Titulo = titulo;
+	}
+
+	public string Titulo { get; }
+}
+
 public partial class BuscaAgendamentosPage : ContentPage
 {
 	private List<Cliente> _clientes = new();
 	private Cliente? _clienteSelecionado;
-	private readonly ObservableCollection<RelatorioAgendamento> _resultado = new();
+	private readonly ObservableCollection<GrupoDia> _resultado = new();
 
 	public BuscaAgendamentosPage()
 	{
 		InitializeComponent();
 		ResultadoCollection.ItemsSource = _resultado;
+		DataFinalPicker.Date = DateTime.Today;
+		DataInicialPicker.Date = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
 	}
 
 	protected override async void OnAppearing()
@@ -80,19 +92,13 @@ public partial class BuscaAgendamentosPage : ContentPage
 		ClientesCollection.SelectedItem = null;
 	}
 
-	private void OnMascaraData(object? sender, TextChangedEventArgs e)
-	{
-		if (sender is Entry entry)
-			Mascara.Aplicar(entry, Formatador.MascaraData);
-	}
-
 	private async void OnGerarClicked(object? sender, EventArgs e)
 	{
 		try
 		{
-			if (!TentarData(DataInicialEntry.Text, out var dataInicial) || !TentarData(DataFinalEntry.Text, out var dataFinal))
+			if (DataInicialPicker.Date is not DateTime dataInicial || DataFinalPicker.Date is not DateTime dataFinal)
 			{
-				await DisplayAlertAsync("Busca de agendamentos", "Informe a data inicial e a data final (DD/MM/AAAA).", "OK");
+				await DisplayAlertAsync("Busca de agendamentos", "Informe a data inicial e a data final.", "OK");
 				return;
 			}
 
@@ -107,14 +113,14 @@ public partial class BuscaAgendamentosPage : ContentPage
 			var cliente = _clienteSelecionado?.IdCliente;
 
 			var dao = new RelatorioDAO(await Database.Instance.InitializeAsync());
-			var lista = await dao.BuscarAgendamentosAsync(dataInicial, dataFinal, unidade, profissional, cliente);
+			var lista = await dao.BuscarAgendamentosAsync(dataInicial, dataFinal, unidade, profissional, cliente, MostrarCanceladosCheck.IsChecked);
 
 			foreach (var item in lista)
 				item.Servicos = string.Join(", ", await dao.GetNomesServicosAsync(item.Id));
 
 			_resultado.Clear();
-			foreach (var item in lista)
-				_resultado.Add(item);
+			foreach (var grupo in lista.GroupBy(a => a.DtaAtendimento[..10]))
+				_resultado.Add(new GrupoDia(Formatador.DataParaTela(grupo.Key), grupo));
 
 			var total = lista.Sum(a => a.Valor);
 			TotaisLabel.Text = $"{lista.Count} atendimento(s) - Total R$ {total.ToString("N2", CultureInfo.InvariantCulture)}";
@@ -125,14 +131,5 @@ public partial class BuscaAgendamentosPage : ContentPage
 		{
 			await DisplayAlertAsync("Busca de agendamentos", $"Não foi possível gerar: {ex.Message}", "OK");
 		}
-	}
-
-	private static bool TentarData(string? texto, out DateTime data)
-	{
-		data = default;
-
-		return Formatador.TryDataParaBanco(texto, out var iso)
-			&& !string.IsNullOrEmpty(iso)
-			&& DateTime.TryParseExact(iso, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out data);
 	}
 }

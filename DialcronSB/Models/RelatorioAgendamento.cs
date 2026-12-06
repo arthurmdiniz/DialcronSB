@@ -22,8 +22,8 @@ public class RelatorioAgendamento
 	public string Servicos { get; set; } = string.Empty;
 
 	[Ignore]
-	public string DataHorario => DateTime.TryParseExact(DtaAtendimento, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var data)
-		? $"{Formatador.DataParaTela(data.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))} {data.ToString("HH:mm", CultureInfo.InvariantCulture)}"
+	public string HoraExibicao => DateTime.TryParseExact(DtaAtendimento, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var data)
+		? data.ToString("HH:mm", CultureInfo.InvariantCulture)
 		: DtaAtendimento;
 
 	[Ignore]
@@ -41,7 +41,4 @@ public class RelatorioAgendamento
 
 	[Ignore]
 	public string ValorExibicao => $"R$ {Valor:N2}";
-
-	[Ignore]
-	public string DetalheExibicao => $"{NomeProfissional} - {SituacaoTexto} - {ValorExibicao}";
 }

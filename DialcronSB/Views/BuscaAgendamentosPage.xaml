@@ -29,21 +29,11 @@
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
                             <Label Text="Data inicial" FontAttributes="Bold" />
-                            <Entry
-                                x:Name="DataInicialEntry"
-                                Placeholder="DD/MM/AAAA"
-                                Keyboard="Numeric"
-                                MaxLength="10"
-                                TextChanged="OnMascaraData" />
+                            <DatePicker x:Name="DataInicialPicker" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
                             <Label Text="Data final" FontAttributes="Bold" />
-                            <Entry
-                                x:Name="DataFinalEntry"
-                                Placeholder="DD/MM/AAAA"
-                                Keyboard="Numeric"
-                                MaxLength="10"
-                                TextChanged="OnMascaraData" />
+                            <DatePicker x:Name="DataFinalPicker" />
                         </VerticalStackLayout>
                     </Grid>
 
@@ -108,6 +98,14 @@
                             SemanticProperties.Hint="Remove o cliente selecionado do filtro" />
                     </VerticalStackLayout>
 
+                    <HorizontalStackLayout Spacing="12">
+                        <CheckBox
+                            x:Name="MostrarCanceladosCheck"
+                            VerticalOptions="Center"
+                            SemanticProperties.Hint="Inclui os agendamentos cancelados no resultado" />
+                        <Label Text="Mostrar cancelados" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
                     <Button
                         x:Name="GerarBtn"
                         Text="Gerar"
@@ -131,23 +129,43 @@
                         FontAttributes="Bold"
                         IsVisible="False" />
 
+                    <Grid ColumnDefinitions="70,*,*,Auto" ColumnSpacing="8" Padding="0,4">
+                        <Label Text="Horário" FontAttributes="Bold" />
+                        <Label Grid.Column="1" Text="Cliente" FontAttributes="Bold" />
+                        <Label Grid.Column="2" Text="Profissional" FontAttributes="Bold" />
+                        <Label Grid.Column="3" Text="Situação" FontAttributes="Bold" />
+                    </Grid>
+
                     <CollectionView
                         x:Name="ResultadoCollection"
+                        IsGrouped="True"
                         SelectionMode="None"
                         HeightRequest="360">
+                        <CollectionView.GroupHeaderTemplate>
+                            <DataTemplate>
+                                <Label
+                                    Text="{Binding Titulo}"
+                                    Style="{StaticResource SubHeadline}"
+                                    Padding="0,12,0,0" />
+                            </DataTemplate>
+                        </CollectionView.GroupHeaderTemplate>
                         <CollectionView.ItemTemplate>
                             <DataTemplate>
-                                <Grid RowDefinitions="Auto,Auto,Auto,Auto" Padding="0,8" Style="{StaticResource ItemListaSelecao}">
-                                    <Label Grid.Row="0" Text="{Binding DataHorario}" FontAttributes="Bold" />
-                                    <Label Grid.Row="1" Text="{Binding ClienteExibicao}" />
+                                <Grid ColumnDefinitions="70,*,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" Padding="0,6" Style="{StaticResource ItemListaSelecao}">
+                                    <Label Grid.Row="0" Text="{Binding HoraExibicao}" />
+                                    <Label Grid.Row="0" Grid.Column="1" Text="{Binding ClienteExibicao}" />
+                                    <Label Grid.Row="0" Grid.Column="2" Text="{Binding NomeProfissional}" />
+                                    <Label Grid.Row="0" Grid.Column="3" Text="{Binding SituacaoTexto}" />
                                     <Label
-                                        Grid.Row="2"
-                                        Text="{Binding DetalheExibicao}"
+                                        Grid.Row="1"
+                                        Grid.ColumnSpan="3"
+                                        Text="{Binding Servicos}"
                                         FontSize="{DynamicResource FonteMini}"
                                         TextColor="{StaticResource Gray600}" />
                                     <Label
-                                        Grid.Row="3"
-                                        Text="{Binding Servicos}"
+                                        Grid.Row="1"
+                                        Grid.Column="3"
+                                        Text="{Binding ValorExibicao}"
                                         FontSize="{DynamicResource FonteMini}"
                                         TextColor="{StaticResource Gray600}" />
                                 </Grid>
