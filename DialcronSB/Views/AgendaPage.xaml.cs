@@ -326,7 +326,6 @@ public partial class AgendaPage : ContentPage
 				{
 					Profissional = profissional.Id,
 					DtaAtendimento = AtendimentoDAO.FormatarDataHora(dataHora),
-					DtaCriacao = agora,
 					Situacao = situacao,
 					Valor = Conversor.ParaDouble(ValorEntry.Text),
 					Pago = PagoSwitch.IsToggled ? 1 : 0,

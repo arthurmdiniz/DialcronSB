@@ -147,7 +147,7 @@ MainPage aparece
 ### Migracao de Schema
 
 - Referencia do schema: `DocumentacaoPrivada/arquivo.sql` (estrutura padrao, sem os INSERTs de exemplo, que ficam fora do seed)
-- Versao do schema em `PRAGMA user_version` (atual: 1). O seed embutido ja sai com versao 1
+- Versao do schema em `PRAGMA user_version` (atual: 4). O seed embutido ja sai com versao 1 e passa pelas migracoes ate a atual
 - `Data/Migracao.cs` roda em `Database.OpenConnectionAsync()` (criacao, abertura e importacao de backup). Quando `user_version` e menor que a versao do app:
   - gera `DialcronSBDB_antes_v1.db` (VACUUM INTO) ao lado do banco
   - recria as tabelas na ordem do padrao dentro de uma transacao e cria os 15 indices
@@ -392,7 +392,7 @@ Ao implementar este projeto, seguir esta ordem:
 - Id (int, PK), Unidade (int, FK), Nome (string), Especialidade (string), DddTelefone (int?), Telefone (int?), DddCelular (int?), Celular (int?), DddOutros (int?), TelefoneOutros (int?), Ativo (string)
 
 ### bel_atendimento (Segmento Salao)
-- Id (int, PK), Atendimento (int, FK), Profissional (int, FK), DtaAtendimento (string), DtaCriacao (string), DtaEncerramento (string), Situacao (string), Valor (double), Pago (int), Observacao (string)
+- Id (int, PK), Atendimento (int, FK), Profissional (int, FK), DtaAtendimento (string), DtaEncerramento (string), Situacao (string), Valor (double), Pago (int), Observacao (string)
 
 ### bel_atendimento_servico (Pivoi N:N)
 - Id (int, PK), Atendimento (int, FK), Servico (int, FK)
