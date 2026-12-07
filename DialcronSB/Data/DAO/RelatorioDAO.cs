@@ -12,8 +12,10 @@ public class RelatorioDAO
 		_connection = connection;
 	}
 
-	public Task<List<RelatorioAgendamento>> BuscarAgendamentosAsync(DateTime dataInicial, DateTime dataFinal, int? unidade, int? profissional, int? cliente)
+	public Task<List<RelatorioAgendamento>> BuscarAgendamentosAsync(DateTime dataInicial, DateTime dataFinal, int? unidade, int? profissional, int? cliente, bool incluirCancelados)
 	{
+		var mostrarCancelados = incluirCancelados ? 1 : 0;
+
 		var inicio = AtendimentoDAO.FormatarDataHora(dataInicial.Date);
 		var fim = AtendimentoDAO.FormatarDataHora(dataFinal.Date.AddDays(1));
 
@@ -25,12 +27,13 @@ public class RelatorioDAO
 			  LEFT JOIN cad_cliente c ON c.cliente = ca.cliente
 			  JOIN bel_profissional p ON p.id = b.profissional
 			  WHERE b.dta_atendimento >= ? AND b.dta_atendimento < ?
-			    AND b.situacao <> 'c'
+			    AND (? = 1 OR b.situacao <> 'c')
 			    AND (? IS NULL OR ca.unidade = ?)
 			    AND (? IS NULL OR b.profissional = ?)
 			    AND (? IS NULL OR ca.cliente = ?)
 			  ORDER BY b.dta_atendimento, p.nome",
 			inicio, fim,
+			mostrarCancelados,
 			unidade, unidade,
 			profissional, profissional,
 			cliente, cliente);
