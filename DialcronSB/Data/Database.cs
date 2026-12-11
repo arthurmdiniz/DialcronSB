@@ -21,11 +21,6 @@ public class Database
 
 	private SQLiteAsyncConnection? _connection;
 
-	static Database()
-	{
-		raw.SetProvider(new SQLite3Provider_e_sqlcipher());
-	}
-
 	public static Database Instance { get; } = new();
 
 	public static string DbPath { get; } = BuildDbPath();
@@ -87,6 +82,7 @@ public class Database
 			throw new InvalidOperationException("A chave deste banco não está neste aparelho. Use o código de recuperação para restaurar.");
 
 		var connection = new SQLiteAsyncConnection(DbPath);
+		UsarSqlCipher();
 		await connection.ExecuteAsync($"PRAGMA key = \"x'{chave}'\";");
 		await connection.ExecuteAsync("PRAGMA foreign_keys = ON;");
 		await Migracao.AplicarAsync(connection, DbPath);
@@ -216,17 +212,18 @@ public class Database
 	private static async Task CifrarArquivoAsync(string caminho, string chave, bool criarBackup)
 	{
 		var backup = caminho + ".antes_cifrar";
-		var temporario = caminho + ".cifrando";
 
 		if (criarBackup)
 			File.Copy(caminho, backup, true);
 
+		var temporario = caminho + ".cifrando";
 		File.Delete(temporario);
 
 		var origem = new SQLiteAsyncConnection(caminho);
+		UsarSqlCipher();
 		try
 		{
-			await origem.ExecuteAsync($"ATTACH DATABASE '{temporario}' AS cifrado KEY \"x'{chave}'\";");
+			await origem.ExecuteAsync($"ATTACH DATABASE '{temporario}' AS cifrado KEY x'{chave}';");
 			await origem.ExecuteScalarAsync<int>("SELECT sqlcipher_export('cifrado');");
 			await origem.ExecuteAsync("DETACH DATABASE cifrado;");
 		}
@@ -246,6 +243,7 @@ public class Database
 	private static async Task ValidarChaveAsync(string caminho, string chave)
 	{
 		var connection = new SQLiteAsyncConnection(caminho);
+		UsarSqlCipher();
 		try
 		{
 			await connection.ExecuteAsync($"PRAGMA key = \"x'{chave}'\";");
@@ -255,6 +253,21 @@ public class Database
 		{
 			await connection.CloseAsync();
 		}
+	}
+
+	private static bool _provedorDefinido;
+
+	private static void UsarSqlCipher()
+	{
+		if (_provedorDefinido)
+			return;
+
+		using (new SQLiteConnection(":memory:"))
+		{
+		}
+
+		raw.SetProvider(new SQLite3Provider_e_sqlcipher());
+		_provedorDefinido = true;
 	}
 
 	private static bool EhTextoPuro(string caminho)
