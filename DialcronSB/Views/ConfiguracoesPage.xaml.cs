@@ -98,7 +98,7 @@ public partial class ConfiguracoesPage : ContentPage
 					"Digite o código de recuperação anotado para este backup.",
 					"Restaurar",
 					"Cancelar",
-					maxLength: 12,
+					maxLength: 14,
 					keyboard: Keyboard.Text);
 
 				if (string.IsNullOrWhiteSpace(codigo))

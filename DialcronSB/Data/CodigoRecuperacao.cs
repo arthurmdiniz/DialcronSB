@@ -18,6 +18,8 @@ public static class CodigoRecuperacao
 		return new string(caracteres);
 	}
 
+	public static string Formatar(string codigo) => $"{codigo[..4]}-{codigo[4..8]}-{codigo[8..]}";
+
 	public static byte[] Proteger(string codigo, byte[] chave)
 	{
 		var salt = RandomNumberGenerator.GetBytes(16);
@@ -47,7 +49,8 @@ public static class CodigoRecuperacao
 
 	private static byte[] Derivar(string codigo, byte[] salt)
 	{
-		var senha = System.Text.Encoding.UTF8.GetBytes(codigo.Trim().ToUpperInvariant());
+		var normalizado = codigo.Replace("-", string.Empty).Replace(" ", string.Empty).Trim().ToUpperInvariant();
+		var senha = System.Text.Encoding.UTF8.GetBytes(normalizado);
 		return Rfc2898DeriveBytes.Pbkdf2(senha, salt, Iteracoes, HashAlgorithmName.SHA256, 32);
 	}
 }

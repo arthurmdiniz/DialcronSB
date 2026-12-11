@@ -33,7 +33,7 @@ public partial class MainPage : ContentPage
 	private async Task AtivarCriptografiaAsync()
 	{
 		var codigo = CodigoRecuperacao.Gerar();
-		var mensagem = $"Anote este código e guarde em local seguro, separado do backup:\n\n{codigo}\n\nSem ele, o banco não pode ser restaurado em outro aparelho.";
+		var mensagem = $"Anote este código e guarde em local seguro, separado do backup:\n\n{CodigoRecuperacao.Formatar(codigo)}\n\nSem ele, o banco não pode ser restaurado em outro aparelho.";
 
 		bool confirmado;
 
