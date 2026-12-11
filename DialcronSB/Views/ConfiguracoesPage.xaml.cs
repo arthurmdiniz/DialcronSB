@@ -52,7 +52,7 @@ public partial class ConfiguracoesPage : ContentPage
 					"Backup",
 					result.IsSuccessful
 						? $"Arquivo salvo em:\n{result.FilePath}"
-						: "Nao foi possivel salvar o backup.",
+						: "Não foi possível salvar o backup.",
 					"OK");
 			}
 		}
@@ -95,7 +95,7 @@ public partial class ConfiguracoesPage : ContentPage
 		}
 		catch (Exception ex)
 		{
-			await DisplayAlertAsync("Importar backup", $"Nao foi possivel importar o backup: {ex.Message}", "OK");
+			await DisplayAlertAsync("Importar backup", $"Não foi possível importar o backup: {ex.Message}", "OK");
 		}
 	}
 

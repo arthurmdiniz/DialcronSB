@@ -4,7 +4,7 @@ namespace DialcronSB.Data;
 
 public static class Migracao
 {
-	public const int VersaoAtual = 3;
+	public const int VersaoAtual = 4;
 
 	private const string DdlCadAtendimento = @"CREATE TABLE {0} (
     unidade               INTEGER NOT NULL,
@@ -149,6 +149,9 @@ public static class Migracao
 
 				if (versao < 3)
 					AdicionarValorAtendimentoServico(conn);
+
+				if (versao < 4)
+					conn.Execute("ALTER TABLE bel_atendimento DROP COLUMN dta_criacao");
 
 				conn.Execute($"PRAGMA user_version = {VersaoAtual}");
 			});

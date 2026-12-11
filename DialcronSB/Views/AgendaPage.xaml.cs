@@ -7,8 +7,14 @@ namespace DialcronSB.Views;
 
 public sealed class OpcaoSituacao
 {
-	public required string Codigo { get; init; }
-	public required string Texto { get; init; }
+	public OpcaoSituacao(string codigo, string texto)
+	{
+		Codigo = codigo;
+		Texto = texto;
+	}
+
+	public string Codigo { get; }
+	public string Texto { get; }
 }
 
 public sealed class AtendimentoItem
@@ -27,11 +33,11 @@ public partial class AgendaPage : ContentPage
 {
 	private static readonly OpcaoSituacao[] _situacoes =
 	{
-		new() { Codigo = "a", Texto = "Agendado" },
-		new() { Codigo = "v", Texto = "Confirmado" },
-		new() { Codigo = "f", Texto = "Concluído" },
-		new() { Codigo = "c", Texto = "Cancelado" },
-		new() { Codigo = "n", Texto = "Não compareceu" }
+		new("a", "Agendado"),
+		new("v", "Confirmado"),
+		new("f", "Concluído"),
+		new("c", "Cancelado"),
+		new("n", "Não compareceu")
 	};
 
 	private readonly ObservableCollection<AtendimentoItem> _atendimentos = new();
@@ -320,7 +326,6 @@ public partial class AgendaPage : ContentPage
 				{
 					Profissional = profissional.Id,
 					DtaAtendimento = AtendimentoDAO.FormatarDataHora(dataHora),
-					DtaCriacao = agora,
 					Situacao = situacao,
 					Valor = Conversor.ParaDouble(ValorEntry.Text),
 					Pago = PagoSwitch.IsToggled ? 1 : 0,

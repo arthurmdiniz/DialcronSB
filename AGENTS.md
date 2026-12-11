@@ -46,6 +46,7 @@
 - Manter logica de negocios simples, concentrada nos DAOs
 - Comentarios APENAS quando solicitado pelo usuario
 - Nao adicionar emojis nos arquivos
+- Campos obrigatorios: rotulo com ` *` na tela e validacao no DAO (`Validar`, lanca `ArgumentException`). Obrigatorios: Unidade (nome fantasia), Cliente (nome), Servico (unidade, nome, duracao), Profissional (unidade, nome) e Agenda (unidade, cliente, profissional, ao menos um servico, data, hora, situacao)
 
 ## Estrutura de Arquivos
 
@@ -53,7 +54,7 @@
 .github/
 └── workflows/
     └── build.yml                 # CI/CD: compila Windows + Android
-.gitignore                        # Ignora build outputs; permite versionar DialcronSB/build/DialcronSBDB.db e o seed
+.gitignore                        # Ignora build outputs; permite versionar DialcronSB/DialcronSB/build/DialcronSBDB.db e o seed
 Documentacao/                     # Artefatos de requisitos e documentacao
 ├── SalaoDiagrama.drawio          # Diagrama de classes (editavel)
 ├── SalaoDiagrama-Classe.drawio.png # Diagrama de classes (exportado)
@@ -67,30 +68,45 @@ Documentacao/                     # Artefatos de requisitos e documentacao
 ├── PR-TEMPLATE.txt               # Modelo padrao de descricao de pull request
 └── TemplateUNA.pptx              # Template da apresentacao
 DocumentacaoPrivada/             # Arquivos locais (ignorados pelo git; nao vao para o repositorio remoto)
-DialcronSB/
-├── Directory.Build.props         # Saida em build/, exe DialcronSB-Win-<Config> e publish standalone em release/
-├── DialcronSB-Release.lnk        # Atalho para DialcronSB/build/DialcronSB-Win-Release.exe
-├── build/                        # Saida de compilacao (gerada; nao versionada)
-├── release/                      # Executavel standalone single-file (gerada; nao versionada)
-├── Resources/Raw/
-│   └── DialcronSB_PADRAO.db      # Banco-padrao (seed), versionado e embutido no app
-├── Models/                       # Modelos do dominio (a implementar)
-├── Data/
-│   ├── Database.cs               # Singleton + caminhos platform-specific
-│   ├── AtualizacaoService.cs     # Verificacao de nova versao (API de releases do GitHub)
-│   ├── CadastrosPendentes.cs     # Lista de cadastros faltantes para agendar
-│   └── DAO/
-│       └── BackupDAO.cs          # Copia consistente do banco (VACUUM INTO)
-├── Resources/Styles/
-│   ├── Colors.xaml               # Cores da paleta (Paleta.txt)
-│   └── Styles.xaml               # Estilos globais (inclui ItemListaSelecao para itens de lista)
-├── Platforms/                    # Codigo e recursos especificos de Windows/Android
-├── Views/                        # Pages XAML + code-behind
-├── MainPage.xaml                 # Tela inicial: atalhos (cadastros, unidade, servico, profissional, agenda, configuracoes) + Restaurar backup
-├── App.xaml.cs                   # Validacao de banco na inicializacao
-├── AppShell.xaml                 # Shell de navegacao
-└── MauiProgram.cs               # Configuracao DI + startup
+DialcronSB/                       # Raiz da solucao (DialcronSB.slnx)
+└── DialcronSB/                   # Projeto MAUI: os caminhos abaixo sao relativos a esta pasta
+    ├── DialcronSB.csproj
+    ├── Directory.Build.props     # Saida em build/, exe DialcronSB-Win-<Config> e publish standalone em release/
+    ├── DialcronSB-Release.lnk    # Atalho para build/DialcronSB-Win-Release.exe
+    ├── build/                    # Saida de compilacao (gerada; nao versionada, exceto o banco se permitido no .gitignore)
+    ├── release/                  # Publicacao standalone (gerada; nao versionada)
+    ├── publish.ps1               # Script de publicacao
+    ├── Resources/
+    │   ├── Raw/
+    │   │   └── DialcronSB_PADRAO.db  # Banco-padrao (seed), versionado e embutido no app
+    │   ├── Styles/
+    │   │   ├── Colors.xaml       # Cores da paleta (Paleta.txt)
+    │   │   └── Styles.xaml       # Estilos globais (inclui ItemListaSelecao para itens de lista)
+    │   ├── Images/, Fonts/, AppIcon/, Splash/
+    ├── Models/                   # Modelos do dominio: Unidade, Servico, Profissional, Cliente, Atendimento, Parametro, RelatorioAgendamento
+    ├── Data/
+    │   ├── Database.cs           # Singleton + caminhos platform-specific
+    │   ├── Migracao.cs           # Migracao de schema por PRAGMA user_version
+    │   ├── AtualizacaoService.cs # Verificacao de nova versao (API de releases do GitHub)
+    │   ├── CadastrosPendentes.cs # Lista de cadastros faltantes para agendar
+    │   ├── Conversor.cs          # Conversoes de valores
+    │   ├── Formatador.cs         # Formatacao de exibicao
+    │   ├── TamanhoTexto.cs       # Tamanho de fonte configuravel
+    │   └── DAO/                  # BackupDAO, UnidadeDAO, ServicoDAO, ProfissionalDAO, ClienteDAO, AtendimentoDAO, ParametroDAO, RelatorioDAO
+    ├── Views/                    # Pages XAML + code-behind (Agenda, Cadastros, Cliente, Unidade, Servico, Profissional, Parametros, Relatorios, Configuracoes, BuscaAgendamentos, ...)
+    │   ├── Navegacao.cs          # Auxiliar de navegacao
+    │   └── Mascara.cs            # Mascaras de entrada
+    ├── Platforms/                # Codigo e recursos por plataforma (Windows, Android, iOS, MacCatalyst)
+    ├── MainPage.xaml             # Tela inicial: atalhos (cadastros, unidade, servico, profissional, agenda, configuracoes) + Restaurar backup
+    ├── App.xaml.cs               # Validacao de banco na inicializacao
+    ├── AppShell.xaml             # Shell de navegacao
+    └── MauiProgram.cs            # Configuracao DI + startup
 ```
+
+Fora do projeto MAUI:
+- `AGENTS-HOTRELOAD.md` (raiz): plano de hot reload no VS Code; ver secao "Abrir no VS Code"
+- `.vscode/` (raiz): configuracoes de debug e hot reload
+- `Documentacao/plano.md`, `DialcronSB-Rev0.sql`, `DialcronSB-Rev1.sql` e `DialcronSB_Padrao.db`: artefatos de documentacao e revisoes do banco
 
 ## Inicializacao do Banco de Dados
 
@@ -98,13 +114,13 @@ DialcronSB/
 
 Definidos em `Database.BuildDbPath()`:
 
-- **Windows**: `AppDomain.CurrentDomain.BaseDirectory` (ao lado do .exe, sem subpasta; com a saida consolidada, fica em `DialcronSB/build/` ou `DialcronSB/release/`)
+- **Windows**: `AppDomain.CurrentDomain.BaseDirectory` (ao lado do .exe, sem subpasta; com a saida consolidada, fica em `DialcronSB/DialcronSB/build/` ou `DialcronSB/DialcronSB/release/`)
 - **Android**: `FileSystem.AppDataDirectory` + `DialcronAgendamentos` (= `FilesDir/DialcronAgendamentos/DialcronSBDB.db`)
 - O `ApplicationId` e `br.com.dialcron.salao`; trocar o pacote exige desinstalar o app anterior
 
 ### Banco-Padrao (seed embutido)
 
-- O arquivo `DialcronSB/Resources/Raw/DialcronSB_PADRAO.db` e o banco vazio com as 9 tabelas (schema identico ao `Documentacao/DialcronSB.sql`)
+- O arquivo `DialcronSB/DialcronSB/Resources/Raw/DialcronSB_PADRAO.db` e o banco vazio com as 9 tabelas (schema identico ao `Documentacao/DialcronSB.sql`)
 - Por estar em `Resources/Raw/**`, ele e embutido no pacote automaticamente pelo `MauiAsset` do `.csproj`
 - No primeiro uso, `CreateDatabaseAsync()` copia o seed do pacote (`FileSystem.OpenAppPackageFileAsync`) para `DbPath`
 - No Android o `.db` fica na pasta privada do app: sem permissao, invisivel no gerenciador de arquivos e apagado ao desinstalar. Inspecao via `adb shell run-as br.com.dialcron.salao ls files/DialcronAgendamentos/`
@@ -132,7 +148,7 @@ MainPage aparece
 ### Migracao de Schema
 
 - Referencia do schema: `DocumentacaoPrivada/arquivo.sql` (estrutura padrao, sem os INSERTs de exemplo, que ficam fora do seed)
-- Versao do schema em `PRAGMA user_version` (atual: 1). O seed embutido ja sai com versao 1
+- Versao do schema em `PRAGMA user_version` (atual: 4). O seed embutido ja sai com versao 1 e passa pelas migracoes ate a atual
 - `Data/Migracao.cs` roda em `Database.OpenConnectionAsync()` (criacao, abertura e importacao de backup). Quando `user_version` e menor que a versao do app:
   - gera `DialcronSBDB_antes_v1.db` (VACUUM INTO) ao lado do banco
   - recria as tabelas na ordem do padrao dentro de uma transacao e cria os 15 indices
@@ -142,10 +158,10 @@ MainPage aparece
 
 ### Banco Versionado (sincronizacao entre PCs)
 
-- O seed `DialcronSB/Resources/Raw/DialcronSB_PADRAO.db` e versionado no git e serve de base para novos bancos
-- O banco de trabalho `DialcronSB/build/DialcronSBDB.db` e criado no primeiro uso (ao lado do `.exe`); o `.gitignore` permite versiona-lo, mas a pasta `build/` e gerada sob demanda e normalmente nao contem o banco no repositorio
+- O seed `DialcronSB/DialcronSB/Resources/Raw/DialcronSB_PADRAO.db` e versionado no git e serve de base para novos bancos
+- O banco de trabalho `DialcronSB/DialcronSB/build/DialcronSBDB.db` e criado no primeiro uso (ao lado do `.exe`); o `.gitignore` permite versiona-lo, mas a pasta `build/` e gerada sob demanda e normalmente nao contem o banco no repositorio
 - O target `CopySeedDatabase` (pos-publish) apenas remove o `.pdb` de debug; nao copia banco
-- O `.gitignore` permite versionar `DialcronSB/build/DialcronSBDB.db` e `DialcronSB/Resources/Raw/*.db` (seed), ignorando os demais `*.db`
+- O `.gitignore` permite versionar `DialcronSB/DialcronSB/build/DialcronSBDB.db` e `DialcronSB/DialcronSB/Resources/Raw/*.db` (seed), ignorando os demais `*.db`
 - A sincronizacao vale **apenas entre PCs**; no Android o banco vive no aparelho (use Backup/Restore para levar dados entre dispositivos)
 - Cuidado: por ser binario, editar o banco em varios PCs ao mesmo tempo gera conflito de merge (sincronizar um PC por vez)
 
@@ -167,8 +183,8 @@ MainPage aparece
 - `WindowsPackageType=None` no `.csproj` (app desempacotado)
 - `PublishSingleFile=true` (Windows) - empacota runtime + app em um unico `.exe`
 - `IncludeNativeLibrariesForSelfExtract=true` + `IncludeAllContentForSelfExtract=true` (extraem dlls nativas/UWP em runtime)
-- `OutputPath` = `DialcronSB/build/` (saida de build consolidada, sem subpastas no Windows) e `AssemblyName` = `DialcronSB-Win-$(Configuration)`
-- `PublishDir` = `DialcronSB/release/` - Resultado: o `release/` fica apenas com `DialcronSB-Win-Release.exe` (~250 MB); o `DialcronSBDB.db` e criado ao lado dele no primeiro uso
+- `OutputPath` = `DialcronSB/DialcronSB/build/` (saida de build consolidada, sem subpastas no Windows) e `AssemblyName` = `DialcronSB-Win-$(Configuration)`
+- `PublishDir` = `DialcronSB/DialcronSB/release/` - Resultado: o `release/` fica apenas com `DialcronSB-Win-Release.exe` (~250 MB); o `DialcronSBDB.db` e criado ao lado dele no primeiro uso
 
 ### Alvo MSBuild `CopySeedDatabase` (apos Publish)
 
@@ -179,7 +195,7 @@ MainPage aparece
 ### Comandos
 
 ```bash
-# Publicar (gera DialcronSB/release/DialcronSB-Win-Release.exe; banco criado no 1o uso)
+# Publicar (gera DialcronSB/DialcronSB/release/DialcronSB-Win-Release.exe; banco criado no 1o uso)
 dotnet publish -c Release -f net10.0-windows10.0.19041.0
 ```
 
@@ -260,10 +276,11 @@ cd C:\Git\DialcronSB
 code .
 ```
 
-- **F5** compila (`preLaunchTask`) e roda `DialcronSB/build/DialcronSB-Win-Debug.exe` (Debug consolidado)
+- **F5** compila (`preLaunchTask`) e roda `DialcronSB/DialcronSB/build/DialcronSB-Win-Debug.exe` (Debug consolidado)
 - **Hot Reload (C#)**: settings habilitam `csharp.experimental.debug.hotReload` + `hotReloadOnSave` — edicoes no code-behind aplicam ao salvar durante o debug
 - Se abrir a subpasta `DialcronSB` como workspace, o F5 nao enxerga `.vscode` e o hot reload nao funciona
 - XAML "ao vivo" (editar e ver na hora) e mais limitado no VS Code; o suporte pleno e no Visual Studio ou via `dotnet watch`
+- Passo a passo completo (tasks.json, launch.json, settings.json): `AGENTS-HOTRELOAD.md` na raiz
 
 ## Comandos Uteis
 
@@ -271,13 +288,13 @@ code .
 # Restaurar pacotes
 dotnet restore
 
-# Compilar (Debug) - gera DialcronSB/build/DialcronSB-Win-Debug.exe
+# Compilar (Debug) - gera DialcronSB/DialcronSB/build/DialcronSB-Win-Debug.exe
 dotnet build -f net10.0-windows10.0.19041.0
 
 # Rodar no Windows (Debug)
 dotnet run -f net10.0-windows10.0.19041.0
 
-# Publicar standalone (Release) - gera DialcronSB/release/DialcronSB-Win-Release.exe; banco criado no 1o uso
+# Publicar standalone (Release) - gera DialcronSB/DialcronSB/release/DialcronSB-Win-Release.exe; banco criado no 1o uso
 dotnet publish -c Release -f net10.0-windows10.0.19041.0
 
 # Rodar no Android
@@ -326,13 +343,13 @@ dotnet clean
 Ao implementar este projeto, seguir esta ordem:
 
 1. Criar projeto MAUI + instalar NuGets
-2. Criar Models (com atributos sqlite-net-pcl) - A IMPLEMENTAR
+2. Criar Models (com atributos sqlite-net-pcl) - FEITO (Unidade, Servico, Profissional, Cliente, Atendimento, Parametro, RelatorioAgendamento)
 3. Criar Database.cs (singleton + caminhos platform-specific) - FEITO
-4. Criar DAOs (CRUD por entidade) - A IMPLEMENTAR (apenas BackupDAO existe)
+4. Criar DAOs (CRUD por entidade) - FEITO para as entidades principais; novas entidades seguem o padrao DAO existente
 5. Configurar MauiProgram.cs (DI) - FEITO
 6. Configurar validacao de banco na inicializacao - FEITO
 7. Configurar publicacao standalone - FEITO
-8. Criar Views/Pages (XAML + code-behind chamando os DAOs) - A IMPLEMENTAR
+8. Criar Views/Pages (XAML + code-behind chamando os DAOs) - EM ANDAMENTO (a maioria das telas ja existe)
 9. Testar compilacao Windows + Android
 
 ## Restricoes
@@ -347,6 +364,13 @@ Ao implementar este projeto, seguir esta ordem:
 - Manter consistencia com o padrao DAO existente
 - Cada DAO deve receber `SQLiteAsyncConnection` via construtor
 - Manter padrao de nomenclatura `cad_*` (global) e `bel_*` (salao)
+
+## Manutencao deste Guia
+
+- Sempre que uma decisao nova for tomada (arquitetura, convencao, caminho, dependencia, fluxo de branch, regra de negocio, estado de implementacao), atualizar este `AGENTS.md` na mesma branch da mudanca
+- Ao concluir uma etapa do "Fluxo de Implementacao" ou criar um arquivo/pasta relevante, refletir a mudanca na "Estrutura de Arquivos"
+- Antes de citar um caminho ou versao neste guia, conferir no repositorio (ex.: `VersaoAtual` em `Data/Migracao.cs`, `Directory.Build.props`)
+- Decisoes temporarias ou pessoais nao entram aqui; vao em `DocumentacaoPrivada/`
 
 ## Referencia de Modelos
 
@@ -369,7 +393,7 @@ Ao implementar este projeto, seguir esta ordem:
 - Id (int, PK), Unidade (int, FK), Nome (string), Especialidade (string), DddTelefone (int?), Telefone (int?), DddCelular (int?), Celular (int?), DddOutros (int?), TelefoneOutros (int?), Ativo (string)
 
 ### bel_atendimento (Segmento Salao)
-- Id (int, PK), Atendimento (int, FK), Profissional (int, FK), DtaAtendimento (string), DtaCriacao (string), DtaEncerramento (string), Situacao (string), Valor (double), Pago (int), Observacao (string)
+- Id (int, PK), Atendimento (int, FK), Profissional (int, FK), DtaAtendimento (string), DtaEncerramento (string), Situacao (string), Valor (double), Pago (int), Observacao (string)
 
 ### bel_atendimento_servico (Pivoi N:N)
 - Id (int, PK), Atendimento (int, FK), Servico (int, FK)

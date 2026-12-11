@@ -2,7 +2,12 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="DialcronSB.Views.ParametrosPage"
-             Title="Parametros">
+             Title="Parâmetros"
+             xmlns:views="clr-namespace:DialcronSB.Views">
+
+    <Shell.TitleView>
+        <views:BotaoHome />
+    </Shell.TitleView>
 
     <VerticalStackLayout
         Padding="30,0"
@@ -10,7 +15,7 @@
         VerticalOptions="Center">
 
         <Label
-            Text="Parametros"
+            Text="Parâmetros"
             Style="{StaticResource Headline}"
             SemanticProperties.HeadingLevel="Level1" />
 

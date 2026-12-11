@@ -22,18 +22,32 @@ public class ServicoDAO
 		return await _connection.Table<Servico>().Where(s => s.Id == id).FirstOrDefaultAsync();
 	}
 
-	public Task<int> InsertAsync(Servico servico)
+	public async Task<int> InsertAsync(Servico servico)
 	{
-		return _connection.InsertAsync(servico);
+		Validar(servico);
+		return await _connection.InsertAsync(servico);
 	}
 
-	public Task<int> UpdateAsync(Servico servico)
+	public async Task<int> UpdateAsync(Servico servico)
 	{
-		return _connection.UpdateAsync(servico);
+		Validar(servico);
+		return await _connection.UpdateAsync(servico);
 	}
 
 	public Task<int> DeleteAsync(Servico servico)
 	{
 		return _connection.DeleteAsync(servico);
+	}
+
+	private static void Validar(Servico servico)
+	{
+		if (servico.Unidade <= 0)
+			throw new ArgumentException("Selecione a unidade do serviço.");
+
+		if (string.IsNullOrWhiteSpace(servico.Nome))
+			throw new ArgumentException("Informe o nome do serviço.");
+
+		if (servico.DuracaoMinutos <= 0)
+			throw new ArgumentException("Informe a duração do serviço em minutos.");
 	}
 }

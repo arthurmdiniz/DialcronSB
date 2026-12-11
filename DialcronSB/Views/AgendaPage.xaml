@@ -2,7 +2,12 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="DialcronSB.Views.AgendaPage"
-             Title="Agenda">
+             Title="Agenda"
+             xmlns:views="clr-namespace:DialcronSB.Views">
+
+    <Shell.TitleView>
+        <views:BotaoHome />
+    </Shell.TitleView>
 
     <ScrollView>
         <VerticalStackLayout Padding="24" Spacing="16">
@@ -110,12 +115,12 @@
                         SemanticProperties.HeadingLevel="Level2" />
 
                     <VerticalStackLayout Spacing="3">
-                        <Label Text="Unidade" FontAttributes="Bold" />
+                        <Label Text="Unidade *" FontAttributes="Bold" />
                         <Picker x:Name="UnidadePicker" Title="Unidade" ItemDisplayBinding="{Binding Exibicao}" />
                     </VerticalStackLayout>
 
                     <VerticalStackLayout Spacing="3">
-                        <Label Text="Cliente" FontAttributes="Bold" />
+                        <Label Text="Cliente *" FontAttributes="Bold" />
                         <SearchBar
                             x:Name="ClienteBuscaBar"
                             Placeholder="Buscar por nome ou celular"
@@ -154,22 +159,22 @@
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="Profissional" FontAttributes="Bold" />
+                            <Label Text="Profissional *" FontAttributes="Bold" />
                             <Picker x:Name="ProfissionalPicker" Title="Profissional" ItemDisplayBinding="{Binding Nome}" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Situação" FontAttributes="Bold" />
+                            <Label Text="Situação *" FontAttributes="Bold" />
                             <Picker x:Name="SituacaoPicker" Title="Situação" ItemDisplayBinding="{Binding Texto}" />
                         </VerticalStackLayout>
                     </Grid>
 
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="Data" FontAttributes="Bold" />
+                            <Label Text="Data *" FontAttributes="Bold" />
                             <DatePicker x:Name="DataPicker" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Hora" FontAttributes="Bold" />
+                            <Label Text="Hora *" FontAttributes="Bold" />
                             <TimePicker x:Name="HoraPicker" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="2" Spacing="3">
@@ -189,7 +194,7 @@
                     </Grid>
 
                     <VerticalStackLayout Spacing="3">
-                        <Label Text="Serviços" FontAttributes="Bold" />
+                        <Label Text="Serviços *" FontAttributes="Bold" />
                         <CollectionView
                             x:Name="ServicosCollection"
                             HeightRequest="140"
