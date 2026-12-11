@@ -14,7 +14,7 @@ public class BackupDAO
 
 	public static string BuildBackupFileName()
 	{
-		return $"DialcronSB_Backup_{DateTime.Now.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture)}.db";
+		return $"DialcronSB_Backup_{DateTime.Now.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture)}.dialcron";
 	}
 
 	public async Task CreateBackupAsync(string destinationPath)

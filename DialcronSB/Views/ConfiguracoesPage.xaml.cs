@@ -26,12 +26,11 @@ public partial class ConfiguracoesPage : ContentPage
 		try
 		{
 			var fileName = BackupDAO.BuildBackupFileName();
-			var backupDAO = new BackupDAO(await Database.Instance.InitializeAsync());
 
 			if (DeviceInfo.Platform == DevicePlatform.Android)
 			{
 				var shareFile = Path.Combine(FileSystem.CacheDirectory, "sharing-root", fileName);
-				await backupDAO.CreateBackupAsync(shareFile);
+				await Database.Instance.ExportarBackupAsync(shareFile);
 
 				await Share.Default.RequestAsync(new ShareFileRequest
 				{
@@ -42,7 +41,7 @@ public partial class ConfiguracoesPage : ContentPage
 			else
 			{
 				var tempFile = Path.Combine(FileSystem.CacheDirectory, fileName);
-				await backupDAO.CreateBackupAsync(tempFile);
+				await Database.Instance.ExportarBackupAsync(tempFile);
 
 				using var stream = File.OpenRead(tempFile);
 				var result = await FileSaver.Default.SaveAsync(fileName, stream);
@@ -77,7 +76,7 @@ public partial class ConfiguracoesPage : ContentPage
 		{
 			var tipos = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
 			{
-				{ DevicePlatform.WinUI, new[] { ".db" } },
+				{ DevicePlatform.WinUI, new[] { ".dialcron", ".db" } },
 				{ DevicePlatform.Android, new[] { "application/x-sqlite3", "application/octet-stream", "*/*" } }
 			});
 
@@ -90,7 +89,23 @@ public partial class ConfiguracoesPage : ContentPage
 			if (arquivo is null)
 				return;
 
-			await Database.Instance.ImportarBackupAsync(arquivo.FullPath);
+			string? codigo = null;
+
+			if (Path.GetExtension(arquivo.FileName).Equals(".dialcron", StringComparison.OrdinalIgnoreCase))
+			{
+				codigo = await DisplayPromptAsync(
+					"Código de recuperação",
+					"Digite o código de recuperação anotado para este backup.",
+					"Restaurar",
+					"Cancelar",
+					maxLength: 12,
+					keyboard: Keyboard.Text);
+
+				if (string.IsNullOrWhiteSpace(codigo))
+					return;
+			}
+
+			await Database.Instance.ImportarBackupAsync(arquivo.FullPath, codigo);
 			await DisplayAlertAsync("Importar backup", "Backup importado com sucesso.", "OK");
 		}
 		catch (Exception ex)

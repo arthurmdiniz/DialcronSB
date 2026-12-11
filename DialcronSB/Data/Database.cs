@@ -1,3 +1,7 @@
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text;
+using DialcronSB.Data.DAO;
 using Microsoft.Maui.Devices;
 using Microsoft.Maui.Storage;
 using SQLite;
@@ -9,6 +13,8 @@ public class Database
 {
 	public const string SeedFileName = "DialcronSB_PADRAO.db";
 	public const string DbFileName = "DialcronSBDB.db";
+	public const string BancoEntry = "DialcronSBDB.db";
+	public const string RecuperacaoEntry = "chave_recuperacao.bin";
 
 	private const string DbFolder = "DialcronAgendamentos";
 	private const string Cabecalho = "SQLite format 3";
@@ -25,6 +31,21 @@ public class Database
 	public static string DbPath { get; } = BuildDbPath();
 
 	public bool DatabaseExists() => File.Exists(DbPath) && new FileInfo(DbPath).Length > 0;
+
+	public async Task<bool> PrecisaAtivacaoAsync()
+	{
+		if (await ChaveBanco.ObterAsync() is not null)
+			return false;
+
+		return !DatabaseExists() || EhTextoPuro(DbPath);
+	}
+
+	public async Task AtivarCriptografiaAsync(string codigo)
+	{
+		var chave = await ChaveBanco.CriarAsync();
+		var protegida = CodigoRecuperacao.Proteger(codigo, Encoding.UTF8.GetBytes(chave));
+		await ChaveBanco.SalvarRecuperacaoAsync(protegida);
+	}
 
 	public async Task<SQLiteAsyncConnection> InitializeAsync()
 	{
@@ -72,27 +93,85 @@ public class Database
 		return connection;
 	}
 
-	public async Task ImportarBackupAsync(string caminhoOrigem)
+	public async Task ExportarBackupAsync(string destino)
+	{
+		var connection = await InitializeAsync();
+		var protegida = await ChaveBanco.ObterRecuperacaoAsync()
+			?? throw new InvalidOperationException("O código de recuperação não está configurado neste aparelho.");
+
+		var pasta = Path.GetDirectoryName(destino);
+
+		if (!string.IsNullOrEmpty(pasta))
+			Directory.CreateDirectory(pasta);
+
+		var temporario = DbPath + ".exportar";
+		await new BackupDAO(connection).CreateBackupAsync(temporario);
+
+		try
+		{
+			if (File.Exists(destino))
+				File.Delete(destino);
+
+			using var zip = ZipFile.Open(destino, ZipArchiveMode.Create);
+			zip.CreateEntryFromFile(temporario, BancoEntry);
+
+			using var entrada = zip.CreateEntry(RecuperacaoEntry).Open();
+			await entrada.WriteAsync(protegida);
+		}
+		finally
+		{
+			File.Delete(temporario);
+		}
+	}
+
+	public async Task ImportarBackupAsync(string caminhoOrigem, string? codigo = null)
 	{
 		if (!File.Exists(caminhoOrigem))
 			throw new FileNotFoundException("Arquivo de backup não encontrado.", caminhoOrigem);
 
-		var chave = await ChaveBanco.ObterAsync() ?? await ChaveBanco.CriarAsync();
 		var temporario = DbPath + ".import";
+		string chave;
+		byte[]? protegida = null;
 
-		File.Copy(caminhoOrigem, temporario, true);
-
-		try
+		if (EhZip(caminhoOrigem))
 		{
-			if (EhTextoPuro(temporario))
-				await CifrarArquivoAsync(temporario, chave, false);
-			else
+			if (string.IsNullOrWhiteSpace(codigo))
+				throw new ArgumentException("Informe o código de recuperação deste backup.");
+
+			try
+			{
+				protegida = ExtrairBackup(caminhoOrigem, temporario);
+				chave = Encoding.UTF8.GetString(CodigoRecuperacao.Recuperar(codigo, protegida));
 				await ValidarChaveAsync(temporario, chave);
+			}
+			catch (CryptographicException)
+			{
+				File.Delete(temporario);
+				throw new InvalidOperationException("Código de recuperação incorreto.");
+			}
+			catch (Exception)
+			{
+				File.Delete(temporario);
+				throw new InvalidOperationException("Não foi possível abrir este backup neste aparelho.");
+			}
 		}
-		catch
+		else
 		{
-			File.Delete(temporario);
-			throw new InvalidOperationException("Não foi possível abrir este backup neste aparelho. Verifique se o arquivo está correto.");
+			File.Copy(caminhoOrigem, temporario, true);
+			chave = await ChaveBanco.ObterAsync() ?? await ChaveBanco.CriarAsync();
+
+			try
+			{
+				if (EhTextoPuro(temporario))
+					await CifrarArquivoAsync(temporario, chave, false);
+				else
+					await ValidarChaveAsync(temporario, chave);
+			}
+			catch (Exception)
+			{
+				File.Delete(temporario);
+				throw new InvalidOperationException("Não foi possível abrir este backup neste aparelho.");
+			}
 		}
 
 		if (_connection is not null)
@@ -103,7 +182,35 @@ public class Database
 
 		File.Move(temporario, DbPath, true);
 
+		if (protegida is not null)
+		{
+			await ChaveBanco.DefinirAsync(chave);
+			await ChaveBanco.SalvarRecuperacaoAsync(protegida);
+		}
+
 		_connection = await OpenConnectionAsync();
+	}
+
+	private static byte[] ExtrairBackup(string origem, string destino)
+	{
+		using var zip = ZipFile.OpenRead(origem);
+		var banco = zip.GetEntry(BancoEntry) ?? throw new InvalidOperationException("Backup incompleto.");
+		var recuperacao = zip.GetEntry(RecuperacaoEntry) ?? throw new InvalidOperationException("Backup incompleto.");
+
+		banco.ExtractToFile(destino, true);
+
+		using var stream = recuperacao.Open();
+		using var memoria = new MemoryStream();
+		stream.CopyTo(memoria);
+		return memoria.ToArray();
+	}
+
+	private static bool EhZip(string caminho)
+	{
+		using var stream = File.OpenRead(caminho);
+		var buffer = new byte[2];
+		var lidos = stream.Read(buffer, 0, buffer.Length);
+		return lidos == 2 && buffer[0] == 'P' && buffer[1] == 'K';
 	}
 
 	private static async Task CifrarArquivoAsync(string caminho, string chave, bool criarBackup)
@@ -158,7 +265,7 @@ public class Database
 		using var stream = File.OpenRead(caminho);
 		var buffer = new byte[Cabecalho.Length];
 		var lidos = stream.Read(buffer, 0, buffer.Length);
-		return System.Text.Encoding.ASCII.GetString(buffer, 0, lidos) == Cabecalho;
+		return Encoding.ASCII.GetString(buffer, 0, lidos) == Cabecalho;
 	}
 
 	private static string BuildDbPath()
