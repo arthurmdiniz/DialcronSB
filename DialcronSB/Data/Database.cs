@@ -1,6 +1,7 @@
 using Microsoft.Maui.Devices;
 using Microsoft.Maui.Storage;
 using SQLite;
+using SQLitePCL;
 
 namespace DialcronSB.Data;
 
@@ -10,8 +11,14 @@ public class Database
 	public const string DbFileName = "DialcronSBDB.db";
 
 	private const string DbFolder = "DialcronAgendamentos";
+	private const string Cabecalho = "SQLite format 3";
 
 	private SQLiteAsyncConnection? _connection;
+
+	static Database()
+	{
+		raw.SetProvider(new SQLite3Provider_e_sqlcipher());
+	}
 
 	public static Database Instance { get; } = new();
 
@@ -47,7 +54,19 @@ public class Database
 
 	public async Task<SQLiteAsyncConnection> OpenConnectionAsync()
 	{
+		var chave = await ChaveBanco.ObterAsync();
+
+		if (EhTextoPuro(DbPath))
+		{
+			chave ??= await ChaveBanco.CriarAsync();
+			await CifrarArquivoAsync(DbPath, chave, true);
+		}
+
+		if (chave is null)
+			throw new InvalidOperationException("A chave deste banco não está neste aparelho. Use o código de recuperação para restaurar.");
+
 		var connection = new SQLiteAsyncConnection(DbPath);
+		await connection.ExecuteAsync($"PRAGMA key = \"x'{chave}'\";");
 		await connection.ExecuteAsync("PRAGMA foreign_keys = ON;");
 		await Migracao.AplicarAsync(connection, DbPath);
 		return connection;
@@ -58,7 +77,23 @@ public class Database
 		if (!File.Exists(caminhoOrigem))
 			throw new FileNotFoundException("Arquivo de backup não encontrado.", caminhoOrigem);
 
-		ValidarArquivoSQLite(caminhoOrigem);
+		var chave = await ChaveBanco.ObterAsync() ?? await ChaveBanco.CriarAsync();
+		var temporario = DbPath + ".import";
+
+		File.Copy(caminhoOrigem, temporario, true);
+
+		try
+		{
+			if (EhTextoPuro(temporario))
+				await CifrarArquivoAsync(temporario, chave, false);
+			else
+				await ValidarChaveAsync(temporario, chave);
+		}
+		catch
+		{
+			File.Delete(temporario);
+			throw new InvalidOperationException("Não foi possível abrir este backup neste aparelho. Verifique se o arquivo está correto.");
+		}
 
 		if (_connection is not null)
 		{
@@ -66,22 +101,64 @@ public class Database
 			_connection = null;
 		}
 
-		var temporario = DbPath + ".import";
-		File.Copy(caminhoOrigem, temporario, true);
 		File.Move(temporario, DbPath, true);
 
 		_connection = await OpenConnectionAsync();
 	}
 
-	private static void ValidarArquivoSQLite(string caminhoOrigem)
+	private static async Task CifrarArquivoAsync(string caminho, string chave, bool criarBackup)
 	{
-		using var stream = File.OpenRead(caminhoOrigem);
-		var cabecalho = new byte[16];
-		var lidos = stream.Read(cabecalho, 0, cabecalho.Length);
-		var assinatura = System.Text.Encoding.ASCII.GetString(cabecalho, 0, lidos);
+		var backup = caminho + ".antes_cifrar";
+		var temporario = caminho + ".cifrando";
 
-		if (!assinatura.StartsWith("SQLite format 3", StringComparison.Ordinal))
-			throw new InvalidOperationException("O arquivo selecionado não é um banco de dados SQLite válido.");
+		if (criarBackup)
+			File.Copy(caminho, backup, true);
+
+		File.Delete(temporario);
+
+		var origem = new SQLiteAsyncConnection(caminho);
+		try
+		{
+			await origem.ExecuteAsync($"ATTACH DATABASE '{temporario}' AS cifrado KEY \"x'{chave}'\";");
+			await origem.ExecuteScalarAsync<int>("SELECT sqlcipher_export('cifrado');");
+			await origem.ExecuteAsync("DETACH DATABASE cifrado;");
+		}
+		finally
+		{
+			await origem.CloseAsync();
+		}
+
+		await ValidarChaveAsync(temporario, chave);
+
+		File.Move(temporario, caminho, true);
+
+		if (criarBackup)
+			File.Delete(backup);
+	}
+
+	private static async Task ValidarChaveAsync(string caminho, string chave)
+	{
+		var connection = new SQLiteAsyncConnection(caminho);
+		try
+		{
+			await connection.ExecuteAsync($"PRAGMA key = \"x'{chave}'\";");
+			await connection.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM sqlite_master;");
+		}
+		finally
+		{
+			await connection.CloseAsync();
+		}
+	}
+
+	private static bool EhTextoPuro(string caminho)
+	{
+		if (!File.Exists(caminho) || new FileInfo(caminho).Length == 0)
+			return false;
+
+		using var stream = File.OpenRead(caminho);
+		var buffer = new byte[Cabecalho.Length];
+		var lidos = stream.Read(buffer, 0, buffer.Length);
+		return System.Text.Encoding.ASCII.GetString(buffer, 0, lidos) == Cabecalho;
 	}
 
 	private static string BuildDbPath()
