@@ -104,6 +104,17 @@ public partial class ConfiguracoesPage : ContentPage
 				if (string.IsNullOrWhiteSpace(codigo))
 					return;
 			}
+			else
+			{
+				var continuar = await DisplayAlertAsync(
+					"Backup sem código",
+					"Este arquivo não tem código de recuperação. Os dados serão cifrados com a chave deste aparelho, mas não poderão ser restaurados em outro aparelho. Deseja continuar?",
+					"Continuar",
+					"Cancelar");
+
+				if (!continuar)
+					return;
+			}
 
 			await Database.Instance.ImportarBackupAsync(arquivo.FullPath, codigo);
 			await DisplayAlertAsync("Importar backup", "Backup importado com sucesso.", "OK");
