@@ -222,8 +222,22 @@ public partial class ClientePage : ContentPage
 
     private void OnMascaraTelefone(object? sender, TextChangedEventArgs e)
     {
-        if (sender is Entry entry)
-            Mascara.Aplicar(entry, Formatador.MascaraNumeroTelefone);
+        if (sender is not Entry entry)
+            return;
+
+        var digitos = Formatador.SomenteDigitos(e.NewTextValue);
+
+        if (digitos.Length >= 12 && digitos.StartsWith("55", StringComparison.Ordinal))
+        {
+            var semPais = digitos[2..];
+            var ddd = entry == CelularEntry ? DddCelularEntry : DddTelefoneEntry;
+
+            ddd.Text = semPais[..2];
+            entry.Text = semPais[2..];
+            return;
+        }
+
+        Mascara.Aplicar(entry, Formatador.MascaraNumeroTelefone);
     }
 
     private void OnMascaraDocumento(object? sender, TextChangedEventArgs e)
