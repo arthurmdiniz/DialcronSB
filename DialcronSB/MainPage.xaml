@@ -120,11 +120,19 @@
                 HorizontalOptions="Fill" />
 
             <Button
+                x:Name="BackupBtn"
+                Text="Backup"
+                FontSize="{DynamicResource FonteGrande}"
+                Clicked="OnBackupClicked"
+                SemanticProperties.Hint="Abre backup, importacao e envio ao suporte"
+                HorizontalOptions="Fill" />
+
+            <Button
                 x:Name="ConfiguracoesBtn"
                 Text="Configurações"
                 FontSize="{DynamicResource FonteGrande}"
                 Clicked="OnConfiguracoesClicked"
-                SemanticProperties.Hint="Abre backup, importacao e atualizacoes"
+                SemanticProperties.Hint="Abre parametros e atualizacoes"
                 HorizontalOptions="Fill" />
 
         </VerticalStackLayout>

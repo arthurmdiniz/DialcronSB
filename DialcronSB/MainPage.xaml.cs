@@ -27,7 +27,7 @@ public partial class MainPage : ContentPage
 
 				if (restaurar)
 				{
-					await Navegacao.IrPara("configuracoes");
+					await Navegacao.IrPara("backup");
 					return;
 				}
 
@@ -87,7 +87,7 @@ public partial class MainPage : ContentPage
 
 	private async void OnRestaurarBackupClicked(object? sender, EventArgs e)
 	{
-		await Navegacao.IrPara("configuracoes");
+		await Navegacao.IrPara("backup");
 	}
 
 	private async void OnAgendaClicked(object? sender, EventArgs e)
@@ -108,5 +108,10 @@ public partial class MainPage : ContentPage
 	private async void OnConfiguracoesClicked(object? sender, EventArgs e)
 	{
 		await Navegacao.IrPara("configuracoes");
+	}
+
+	private async void OnBackupClicked(object? sender, EventArgs e)
+	{
+		await Navegacao.IrPara("backup");
 	}
 }

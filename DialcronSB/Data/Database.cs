@@ -15,6 +15,7 @@ public class Database
 	public const string DbFileName = "DialcronSBDB.db";
 	public const string BancoEntry = "DialcronSBDB.db";
 	public const string RecuperacaoEntry = "chave_recuperacao.bin";
+	public const string ChaveBancoEntry = "chave_banco.txt";
 
 	private const string DbFolder = "DialcronAgendamentos";
 	private const string Cabecalho = "SQLite format 3";
@@ -121,6 +122,44 @@ public class Database
 			}
 
 			var protegido = SenhaBackup.Cifrar(await File.ReadAllBytesAsync(zipTemporario), senha);
+			await File.WriteAllBytesAsync(destino, protegido);
+		}
+		finally
+		{
+			File.Delete(temporario);
+			File.Delete(zipTemporario);
+		}
+	}
+
+	public async Task ExportarSuporteAsync(string destino, string codigo)
+	{
+		var connection = await InitializeAsync();
+		var chave = await ChaveBanco.ObterAsync()
+			?? throw new InvalidOperationException("A chave deste banco não está neste aparelho.");
+
+		var pasta = Path.GetDirectoryName(destino);
+
+		if (!string.IsNullOrEmpty(pasta))
+			Directory.CreateDirectory(pasta);
+
+		var temporario = DbPath + ".suporte";
+		var zipTemporario = DbPath + ".suporte.zip";
+		await new BackupDAO(connection).CreateBackupAsync(temporario);
+
+		try
+		{
+			if (File.Exists(zipTemporario))
+				File.Delete(zipTemporario);
+
+			using (var zip = ZipFile.Open(zipTemporario, ZipArchiveMode.Create))
+			{
+				zip.CreateEntryFromFile(temporario, BancoEntry);
+
+				using var entrada = zip.CreateEntry(ChaveBancoEntry).Open();
+				await entrada.WriteAsync(Encoding.UTF8.GetBytes(chave));
+			}
+
+			var protegido = SenhaBackup.Cifrar(await File.ReadAllBytesAsync(zipTemporario), codigo);
 			await File.WriteAllBytesAsync(destino, protegido);
 		}
 		finally

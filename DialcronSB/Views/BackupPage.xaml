@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DialcronSB.Views.BackupPage"
+             Title="Backup"
+             xmlns:views="clr-namespace:DialcronSB.Views">
+
+    <Shell.TitleView>
+        <views:BotaoHome />
+    </Shell.TitleView>
+
+    <VerticalStackLayout
+        Padding="30,0"
+        Spacing="15"
+        VerticalOptions="Center">
+
+        <Label
+            Text="Backup"
+            Style="{StaticResource Headline}"
+            SemanticProperties.HeadingLevel="Level1" />
+
+        <Button
+            x:Name="BackupBtn"
+            Text="Fazer backup"
+            Clicked="OnBackupClicked"
+            SemanticProperties.Hint="Gera um backup do banco de dados na pasta DialcronSB/Backup"
+            HorizontalOptions="Fill" />
+
+        <Button
+            x:Name="CompartilharBackupBtn"
+            Text="Compartilhar backup"
+            Clicked="OnCompartilharBackupClicked"
+            SemanticProperties.Hint="Envia o backup do banco de dados por outro aplicativo, como e-mail"
+            HorizontalOptions="Fill" />
+
+        <Button
+            x:Name="ImportarBtn"
+            Text="Importar backup"
+            Clicked="OnImportarBackupClicked"
+            SemanticProperties.Hint="Restaura o banco de dados a partir de um arquivo de backup"
+            HorizontalOptions="Fill" />
+
+        <Button
+            x:Name="EnviarSuporteBtn"
+            Text="Enviar para o suporte"
+            Clicked="OnEnviarSuporteClicked"
+            SemanticProperties.Hint="Gera um backup protegido por código temporário para enviar ao suporte"
+            HorizontalOptions="Fill" />
+
+    </VerticalStackLayout>
+
+</ContentPage>
