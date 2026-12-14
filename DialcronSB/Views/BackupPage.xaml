@@ -42,6 +42,7 @@
 
         <Button
             x:Name="EnviarSuporteBtn"
+            IsVisible="False"
             Text="Enviar para o suporte"
             Clicked="OnEnviarSuporteClicked"
             SemanticProperties.Hint="Gera um backup protegido por código temporário para enviar ao suporte"

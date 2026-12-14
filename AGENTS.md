@@ -96,7 +96,7 @@ DialcronSB/                       # Raiz da solucao (DialcronSB.slnx)
     │   ├── Formatador.cs         # Formatacao de exibicao
     │   ├── TamanhoTexto.cs       # Tamanho de fonte configuravel
     │   └── DAO/                  # BackupDAO, UnidadeDAO, ServicoDAO, ProfissionalDAO, ClienteDAO, AtendimentoDAO, ParametroDAO, RelatorioDAO
-    ├── Views/                    # Pages XAML + code-behind (Agenda, Cadastros, Cliente, Unidade, Servico, Profissional, Parametros, Relatorios, Configuracoes, Backup, BuscaAgendamentos, ...)
+    ├── Views/                    # Pages XAML + code-behind (Agenda, Cadastros, Cliente, Unidade, Servico, Profissional, Parametros, Relatorios, Configuracoes, Backup, Sobre, BuscaAgendamentos, ...)
     │   ├── Navegacao.cs          # Auxiliar de navegacao
     │   └── Mascara.cs            # Mascaras de entrada
     ├── Platforms/                # Codigo e recursos por plataforma (Windows, Android, iOS, MacCatalyst)

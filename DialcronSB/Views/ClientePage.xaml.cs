@@ -119,7 +119,9 @@ public partial class ClientePage : ContentPage
 				await dao.UpdateAsync(cliente);
 
 			await CarregarAsync();
-			SelecionarPorId(cliente.IdCliente);
+			ClientesCollection.SelectedItem = null;
+			_selecionado = null;
+			LimparFormulario();
 			await DisplayAlertAsync("Clientes", "Cliente salvo com sucesso.", "OK");
 		}
 		catch (Exception ex)
@@ -151,12 +153,6 @@ public partial class ClientePage : ContentPage
 		{
 			await DisplayAlertAsync("Clientes", $"Não foi possível excluir: {ex.Message}", "OK");
 		}
-	}
-
-	private void SelecionarPorId(int id)
-	{
-		var encontrado = _clientes.FirstOrDefault(c => c.IdCliente == id);
-		ClientesCollection.SelectedItem = encontrado;
 	}
 
 	private void PreencherFormulario(Cliente cliente)

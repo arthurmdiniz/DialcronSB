@@ -179,6 +179,11 @@ public class Database
 
 	public async Task ImportarBackupAsync(string caminhoOrigem, string? codigo = null, string? senha = null)
 	{
+		var pastaBanco = Path.GetDirectoryName(DbPath);
+
+		if (!string.IsNullOrEmpty(pastaBanco))
+			Directory.CreateDirectory(pastaBanco);
+
 		if (!File.Exists(caminhoOrigem))
 			throw new FileNotFoundException("Arquivo de backup não encontrado.", caminhoOrigem);
 
