@@ -72,6 +72,9 @@ public class Database
 	{
 		var chave = await ChaveBanco.ObterAsync();
 
+		if (chave is null && await ChaveBanco.ObterRecuperacaoAsync() is null)
+			throw new InvalidOperationException("Este aparelho ainda não tem banco. Restaure um backup ou crie um banco novo.");
+
 		if (EhTextoPuro(DbPath))
 		{
 			chave ??= await ChaveBanco.CriarAsync();

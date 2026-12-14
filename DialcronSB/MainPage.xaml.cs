@@ -18,7 +18,21 @@ public partial class MainPage : ContentPage
 		try
 		{
 			if (await Database.Instance.PrecisaAtivacaoAsync())
+			{
+				var restaurar = await DisplayAlertAsync(
+					"Primeiro uso",
+					"Este aparelho ainda não tem banco de dados. Deseja restaurar um backup ou criar um banco novo?",
+					"Restaurar backup",
+					"Criar banco novo");
+
+				if (restaurar)
+				{
+					await Navegacao.IrPara("configuracoes");
+					return;
+				}
+
 				await AtivarCriptografiaAsync();
+			}
 
 			var connection = await Database.Instance.InitializeAsync();
 			await TamanhoTexto.AplicarAsync(connection);
