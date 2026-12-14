@@ -89,7 +89,7 @@ public class Database
 		return connection;
 	}
 
-	public async Task ExportarBackupAsync(string destino)
+	public async Task ExportarBackupAsync(string destino, string senha)
 	{
 		var connection = await InitializeAsync();
 		var protegida = await ChaveBanco.ObterRecuperacaoAsync()
@@ -101,30 +101,80 @@ public class Database
 			Directory.CreateDirectory(pasta);
 
 		var temporario = DbPath + ".exportar";
+		var zipTemporario = DbPath + ".exportar.zip";
 		await new BackupDAO(connection).CreateBackupAsync(temporario);
 
 		try
 		{
-			if (File.Exists(destino))
-				File.Delete(destino);
+			if (File.Exists(zipTemporario))
+				File.Delete(zipTemporario);
 
-			using var zip = ZipFile.Open(destino, ZipArchiveMode.Create);
-			zip.CreateEntryFromFile(temporario, BancoEntry);
+			using (var zip = ZipFile.Open(zipTemporario, ZipArchiveMode.Create))
+			{
+				zip.CreateEntryFromFile(temporario, BancoEntry);
 
-			using var entrada = zip.CreateEntry(RecuperacaoEntry).Open();
-			await entrada.WriteAsync(protegida);
+				using var entrada = zip.CreateEntry(RecuperacaoEntry).Open();
+				await entrada.WriteAsync(protegida);
+			}
+
+			var protegido = SenhaBackup.Cifrar(await File.ReadAllBytesAsync(zipTemporario), senha);
+			await File.WriteAllBytesAsync(destino, protegido);
 		}
 		finally
 		{
 			File.Delete(temporario);
+			File.Delete(zipTemporario);
 		}
 	}
 
-	public async Task ImportarBackupAsync(string caminhoOrigem, string? codigo = null)
+	public static bool EhBackupComSenha(string caminho)
+	{
+		using var stream = File.OpenRead(caminho);
+		var buffer = new byte[SenhaBackup.Cabecalho.Length];
+		var lidos = stream.Read(buffer, 0, buffer.Length);
+		return lidos == buffer.Length && Encoding.ASCII.GetString(buffer) == SenhaBackup.Cabecalho;
+	}
+
+	public async Task ImportarBackupAsync(string caminhoOrigem, string? codigo = null, string? senha = null)
 	{
 		if (!File.Exists(caminhoOrigem))
 			throw new FileNotFoundException("Arquivo de backup não encontrado.", caminhoOrigem);
 
+		if (!EhBackupComSenha(caminhoOrigem))
+		{
+			await ImportarArquivoAsync(caminhoOrigem, codigo);
+			return;
+		}
+
+		if (string.IsNullOrEmpty(senha))
+			throw new ArgumentException("Informe a senha deste backup.");
+
+		var zipTemporario = DbPath + ".desprotegido";
+
+		try
+		{
+			byte[] dados;
+
+			try
+			{
+				dados = SenhaBackup.Decifrar(await File.ReadAllBytesAsync(caminhoOrigem), senha);
+			}
+			catch (CryptographicException)
+			{
+				throw new InvalidOperationException("Senha do backup incorreta.");
+			}
+
+			await File.WriteAllBytesAsync(zipTemporario, dados);
+			await ImportarArquivoAsync(zipTemporario, codigo);
+		}
+		finally
+		{
+			File.Delete(zipTemporario);
+		}
+	}
+
+	private async Task ImportarArquivoAsync(string caminhoOrigem, string? codigo)
+	{
 		var temporario = DbPath + ".import";
 		string chave;
 		byte[]? protegida = null;

@@ -21,16 +21,64 @@ public partial class ConfiguracoesPage : ContentPage
 		await Navegacao.IrPara("parametros");
 	}
 
+	private async Task<string?> PedirSenhaBackupAsync()
+	{
+		while (true)
+		{
+			var senha = await DisplayPromptAsync(
+				"Senha do backup",
+				$"Crie uma senha para este backup (mínimo {SenhaBackup.TamanhoMinimo} caracteres, com letra, número e símbolo).",
+				"Continuar",
+				"Cancelar",
+				maxLength: 64,
+				keyboard: Keyboard.Text);
+
+			if (senha is null)
+				return null;
+
+			try
+			{
+				SenhaBackup.Validar(senha);
+			}
+			catch (ArgumentException ex)
+			{
+				await DisplayAlertAsync("Senha do backup", ex.Message, "OK");
+				continue;
+			}
+
+			var confirmacao = await DisplayPromptAsync(
+				"Senha do backup",
+				"Digite a senha novamente.",
+				"Confirmar",
+				"Cancelar",
+				maxLength: 64,
+				keyboard: Keyboard.Text);
+
+			if (confirmacao is null)
+				return null;
+
+			if (confirmacao == senha)
+				return senha;
+
+			await DisplayAlertAsync("Senha do backup", "As senhas não conferem.", "OK");
+		}
+	}
+
 	private async void OnBackupClicked(object? sender, EventArgs e)
 	{
 		try
 		{
+			var senha = await PedirSenhaBackupAsync();
+
+			if (senha is null)
+				return;
+
 			var fileName = BackupDAO.BuildBackupFileName();
 
 			if (DeviceInfo.Platform == DevicePlatform.Android)
 			{
 				var shareFile = Path.Combine(FileSystem.CacheDirectory, "sharing-root", fileName);
-				await Database.Instance.ExportarBackupAsync(shareFile);
+				await Database.Instance.ExportarBackupAsync(shareFile, senha);
 
 				await Share.Default.RequestAsync(new ShareFileRequest
 				{
@@ -41,7 +89,7 @@ public partial class ConfiguracoesPage : ContentPage
 			else
 			{
 				var tempFile = Path.Combine(FileSystem.CacheDirectory, fileName);
-				await Database.Instance.ExportarBackupAsync(tempFile);
+				await Database.Instance.ExportarBackupAsync(tempFile, senha);
 
 				using var stream = File.OpenRead(tempFile);
 				var result = await FileSaver.Default.SaveAsync(fileName, stream);
@@ -90,9 +138,24 @@ public partial class ConfiguracoesPage : ContentPage
 				return;
 
 			string? codigo = null;
+			string? senhaBackup = null;
 
 			if (Path.GetExtension(arquivo.FileName).Equals(".dialcron", StringComparison.OrdinalIgnoreCase))
 			{
+				if (Database.EhBackupComSenha(arquivo.FullPath))
+				{
+					senhaBackup = await DisplayPromptAsync(
+						"Senha do backup",
+						"Digite a senha deste backup.",
+						"Continuar",
+						"Cancelar",
+						maxLength: 64,
+						keyboard: Keyboard.Text);
+
+					if (string.IsNullOrEmpty(senhaBackup))
+						return;
+				}
+
 				codigo = await DisplayPromptAsync(
 					"Código de recuperação",
 					"Digite o código de recuperação anotado para este backup.",
@@ -116,7 +179,7 @@ public partial class ConfiguracoesPage : ContentPage
 					return;
 			}
 
-			await Database.Instance.ImportarBackupAsync(arquivo.FullPath, codigo);
+			await Database.Instance.ImportarBackupAsync(arquivo.FullPath, codigo, senhaBackup);
 			await DisplayAlertAsync("Importar backup", "Backup importado com sucesso.", "OK");
 		}
 		catch (Exception ex)
