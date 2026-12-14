@@ -43,6 +43,8 @@
 
 - Usar `async/await` para todas as operacoes com banco de dados
 - Chamar os DAOs direto no code-behind das Pages (sem ViewModel)
+- Cadastros (Servico, Profissional, Cliente): depois de salvar, deselecionar o item e limpar o formulario (`LimparFormulario`), para que digitar um nome novo crie outro registro
+- Telefone de Cliente: ao colar `+55...` (12 ou 13 digitos comecando com 55), o DDD e o numero sao separados automaticamente (`OnMascaraTelefone`)
 - Manter logica de negocios simples, concentrada nos DAOs
 - Comentarios APENAS quando solicitado pelo usuario
 - Nao adicionar emojis nos arquivos
@@ -179,6 +181,7 @@ MainPage aparece
 
 ## Backup do Banco
 
+- Tela Sobre (`Views/SobrePage`): versao, verificar atualizacao e politica de privacidade e termos. O texto fica em `Resources/Raw/PoliticaPrivacidade.txt` e deve acompanhar a revisao do advogado
 - A tela Backup (`Views/BackupPage.xaml`, aberta pelo botao "Backup" da `MainPage`) reune: Fazer backup, Compartilhar backup (so Android), Importar backup e Enviar para o suporte
 - Envio ao suporte (`Database.ExportarSuporteAsync`): o codigo temporario e gerado a cada envio, mostrado uma vez e nao fica guardado; o ZIP inclui `chave_banco.txt` para o suporte abrir o banco
 - Nome padrao: `DialcronSB_Backup_yyyyMMddHHmm.dialcron` (`BackupDAO.BuildBackupFileName()`, com `InvariantCulture`)
