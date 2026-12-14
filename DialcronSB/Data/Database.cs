@@ -83,7 +83,7 @@ public class Database
 
 		var connection = new SQLiteAsyncConnection(DbPath);
 		UsarSqlCipher();
-		await connection.ExecuteAsync($"PRAGMA key = \"x'{chave}'\";");
+		await connection.ExecuteScalarAsync<string>($"PRAGMA key = \"x'{chave}'\";");
 		await connection.ExecuteAsync("PRAGMA foreign_keys = ON;");
 		await Migracao.AplicarAsync(connection, DbPath);
 		return connection;
@@ -223,8 +223,10 @@ public class Database
 		UsarSqlCipher();
 		try
 		{
-			await origem.ExecuteAsync($"ATTACH DATABASE '{temporario}' AS cifrado KEY x'{chave}';");
+			var versao = await origem.ExecuteScalarAsync<int>("PRAGMA user_version;");
+			await origem.ExecuteAsync($"ATTACH DATABASE '{temporario}' AS cifrado KEY 'x''{chave}''';");
 			await origem.ExecuteScalarAsync<int>("SELECT sqlcipher_export('cifrado');");
+			await origem.ExecuteAsync($"PRAGMA cifrado.user_version = {versao};");
 			await origem.ExecuteAsync("DETACH DATABASE cifrado;");
 		}
 		finally
@@ -242,12 +244,12 @@ public class Database
 
 	private static async Task ValidarChaveAsync(string caminho, string chave)
 	{
-		var connection = new SQLiteAsyncConnection(caminho);
+		var connection = new SQLiteAsyncConnection(":memory:");
 		UsarSqlCipher();
 		try
 		{
-			await connection.ExecuteAsync($"PRAGMA key = \"x'{chave}'\";");
-			await connection.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM sqlite_master;");
+			await connection.ExecuteAsync($"ATTACH DATABASE '{caminho}' AS validar KEY 'x''{chave}''';");
+			await connection.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM validar.sqlite_master;");
 		}
 		finally
 		{
@@ -255,19 +257,13 @@ public class Database
 		}
 	}
 
-	private static bool _provedorDefinido;
-
 	private static void UsarSqlCipher()
 	{
-		if (_provedorDefinido)
-			return;
-
 		using (new SQLiteConnection(":memory:"))
 		{
 		}
 
 		raw.SetProvider(new SQLite3Provider_e_sqlcipher());
-		_provedorDefinido = true;
 	}
 
 	private static bool EhTextoPuro(string caminho)
