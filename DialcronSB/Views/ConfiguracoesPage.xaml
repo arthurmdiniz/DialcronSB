@@ -20,39 +20,18 @@
             SemanticProperties.HeadingLevel="Level1" />
 
         <Button
-            x:Name="BackupBtn"
-            Text="Backup"
-            Clicked="OnBackupClicked"
-            SemanticProperties.Hint="Gera um backup do banco de dados"
-            HorizontalOptions="Fill" />
-
-        <Button
-            x:Name="ImportarBtn"
-            Text="Importar backup"
-            Clicked="OnImportarBackupClicked"
-            SemanticProperties.Hint="Restaura o banco de dados a partir de um arquivo de backup"
-            HorizontalOptions="Fill" />
-
-        <Button
-            x:Name="AtualizacoesBtn"
-            Text="Verificar atualização"
-            Clicked="OnVerificarAtualizacoesClicked"
-            SemanticProperties.Hint="Verifica se existe uma versao mais recente no GitHub"
-            HorizontalOptions="Fill" />
-
-        <Button
             x:Name="ParametrosBtn"
             Text="Parâmetros"
             Clicked="OnParametrosClicked"
             SemanticProperties.Hint="Abre a tela de parametros do aplicativo"
             HorizontalOptions="Fill" />
 
-        <Label
-            x:Name="VersaoLabel"
-            FontSize="{DynamicResource FonteMini}"
-            TextColor="{StaticResource Gray500}"
-            HorizontalOptions="Center"
-            HorizontalTextAlignment="Center" />
+        <Button
+            x:Name="SobreBtn"
+            Text="Sobre"
+            Clicked="OnSobreClicked"
+            SemanticProperties.Hint="Abre a tela Sobre, com a versao, atualizacoes e politica de privacidade"
+            HorizontalOptions="Fill" />
 
     </VerticalStackLayout>
 

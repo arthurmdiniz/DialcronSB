@@ -43,6 +43,8 @@
 
 - Usar `async/await` para todas as operacoes com banco de dados
 - Chamar os DAOs direto no code-behind das Pages (sem ViewModel)
+- Cadastros (Servico, Profissional, Cliente): depois de salvar, deselecionar o item e limpar o formulario (`LimparFormulario`), para que digitar um nome novo crie outro registro
+- Telefone de Cliente: ao colar `+55...` (12 ou 13 digitos comecando com 55), o DDD e o numero sao separados automaticamente (`OnMascaraTelefone`)
 - Manter logica de negocios simples, concentrada nos DAOs
 - Comentarios APENAS quando solicitado pelo usuario
 - Nao adicionar emojis nos arquivos
@@ -87,17 +89,20 @@ DialcronSB/                       # Raiz da solucao (DialcronSB.slnx)
     ├── Data/
     │   ├── Database.cs           # Singleton + caminhos platform-specific
     │   ├── Migracao.cs           # Migracao de schema por PRAGMA user_version
+    │   ├── ChaveBanco.cs         # Chave do banco e chave protegida do codigo de recuperacao (SecureStorage)
+    │   ├── CodigoRecuperacao.cs  # Geracao, formatacao e protecao da chave (PBKDF2-SHA256 + AES-GCM)
+    │   ├── SenhaBackup.cs        # Validacao e cifragem da senha do backup (.dialcron)
     │   ├── AtualizacaoService.cs # Verificacao de nova versao (API de releases do GitHub)
     │   ├── CadastrosPendentes.cs # Lista de cadastros faltantes para agendar
     │   ├── Conversor.cs          # Conversoes de valores
     │   ├── Formatador.cs         # Formatacao de exibicao
     │   ├── TamanhoTexto.cs       # Tamanho de fonte configuravel
     │   └── DAO/                  # BackupDAO, UnidadeDAO, ServicoDAO, ProfissionalDAO, ClienteDAO, AtendimentoDAO, ParametroDAO, RelatorioDAO
-    ├── Views/                    # Pages XAML + code-behind (Agenda, Cadastros, Cliente, Unidade, Servico, Profissional, Parametros, Relatorios, Configuracoes, BuscaAgendamentos, ...)
+    ├── Views/                    # Pages XAML + code-behind (Agenda, Cadastros, Cliente, Unidade, Servico, Profissional, Parametros, Relatorios, Configuracoes, Backup, Sobre, BuscaAgendamentos, ...)
     │   ├── Navegacao.cs          # Auxiliar de navegacao
     │   └── Mascara.cs            # Mascaras de entrada
     ├── Platforms/                # Codigo e recursos por plataforma (Windows, Android, iOS, MacCatalyst)
-    ├── MainPage.xaml             # Tela inicial: atalhos (cadastros, unidade, servico, profissional, agenda, configuracoes) + Restaurar backup
+    ├── MainPage.xaml             # Tela inicial: atalhos (cadastros, unidade, servico, profissional, agenda, backup, configuracoes) + Restaurar backup (vai para a tela Backup)
     ├── App.xaml.cs               # Validacao de banco na inicializacao
     ├── AppShell.xaml             # Shell de navegacao
     └── MauiProgram.cs            # Configuracao DI + startup
@@ -165,13 +170,31 @@ MainPage aparece
 - A sincronizacao vale **apenas entre PCs**; no Android o banco vive no aparelho (use Backup/Restore para levar dados entre dispositivos)
 - Cuidado: por ser binario, editar o banco em varios PCs ao mesmo tempo gera conflito de merge (sincronizar um PC por vez)
 
+## Cifragem e Codigo de Recuperacao
+
+- Banco cifrado com SQLCipher (AES-256). Chave aleatoria de 32 bytes em hexadecimal, guardada no `SecureStorage` com a chave `chave_banco` (`Data/ChaveBanco.cs`).
+- Codigo de recuperacao: 12 caracteres de `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, exibido como `XXXX-XXXX-XXXX` (`Data/CodigoRecuperacao.cs`). A chave e protegida com PBKDF2-SHA256 (200 mil iteracoes) + AES-GCM e guardada em `chave_recuperacao` (`SecureStorage`) e dentro do backup.
+- O codigo so aparece na ativacao (`MainPage`): "Ver de novo" repete o mesmo codigo; a ativacao so avanca com "Anotei e guardei". Nao ha cancelamento.
+- Primeiro uso sem banco: `MainPage` oferece "Restaurar backup" (vai para a tela Backup) ou "Criar banco novo" (ativacao). `Database.OpenConnectionAsync()` recusa abrir sem chave nem codigo, para nunca criar banco sem codigo de recuperacao.
+- Abertura: `PRAGMA key = "x'<chave>'"` via `ExecuteScalarAsync` (com `ExecuteAsync` o `sqlite-net` falha). Na validacao e na conversao, a chave vai como `ATTACH DATABASE ... KEY 'x''<chave>'''`. Nao usar chave como blob (`x'...'` sem aspas): gera chave diferente.
+- Conversao de banco em texto puro (`Database.CifrarArquivoAsync`): copia `.antes_cifrar`, `sqlcipher_export`, grava o `user_version` original no arquivo cifrado (o export nao copia), valida e so entao apaga a copia.
+
 ## Backup do Banco
 
-- O botao "Backup" da `MainPage` gera o arquivo e o entrega conforme a plataforma
-- Nome padrao: `DialcronSB_Backup_yyyyMMddHHmm.db` (`BackupDAO.BuildBackupFileName()`, com `InvariantCulture`)
+- Tela Sobre (`Views/SobrePage`): versao, verificar atualizacao e politica de privacidade e termos. O texto fica em `Resources/Raw/PoliticaPrivacidade.txt` e deve acompanhar a revisao do advogado
+- A tela Backup (`Views/BackupPage.xaml`, aberta pelo botao "Backup" da `MainPage`) reune: Fazer backup, Compartilhar backup (so Android), Importar backup e Enviar para o suporte
+- Envio ao suporte (`Database.ExportarSuporteAsync`): o codigo temporario e gerado a cada envio, mostrado uma vez e nao fica guardado; o ZIP inclui `chave_banco.txt` para o suporte abrir o banco
+- Nome padrao: `DialcronSB_Backup_yyyyMMddHHmm.dialcron` (`BackupDAO.BuildBackupFileName()`, com `InvariantCulture`)
+- Formato com senha (padrao): `DSBP` + salt (16) + nonce (12) + tag (16) + ZIP cifrado com AES-GCM; chave por PBKDF2-SHA256 (200 mil) a partir da senha (`Data/SenhaBackup.cs`)
+- Senha do backup: 8+ caracteres, com letra, numero e simbolo, digitada duas vezes. Nao e o codigo de recuperacao
+- ZIP interno: `DialcronSBDB.db` (cifrado) e `chave_recuperacao.bin` (chave protegida pelo codigo)
+- Importacao de `.dialcron`: pede a senha (se o arquivo tiver `DSBP`) e o codigo de recuperacao. Senha ou codigo errados nao alteram o banco atual
+- Importacao de `.db` antigo (sem codigo): mostra aviso "Backup sem codigo" e cifra com a chave do aparelho; esse backup nao pode ser restaurado em outro aparelho
 - A copia usa `VACUUM INTO` (snapshot consistente em arquivo unico); o destino e apagado antes, pois o comando falha se o arquivo ja existir
-- **Windows**: gera o arquivo em `FileSystem.CacheDirectory` e abre o dialogo nativo "Salvar como" via `FileSaver.Default.SaveAsync` (CommunityToolkit.Maui); o temporario e removido ao concluir
-- **Android**: gera o arquivo em `FileSystem.CacheDirectory/sharing-root` (pasta compartilhada pelo FileProvider do MAUI) e abre o seletor de apps via `Share.Default.RequestAsync`
+- Salvar (`Data/BackupLocal.cs`, implementacao por plataforma): gera o arquivo em `FileSystem.CacheDirectory` e copia para a pasta do aparelho; o temporario e removido ao concluir
+  - **Windows** (`Platforms/Windows/BackupLocal.Windows.cs`): `Documentos\DialcronSB\Backup`
+  - **Android** (`Platforms/Android/BackupLocal.Android.cs`): `Download/DialcronSB/Backup` via MediaStore (Android 10+, sem permissao); Android 9 ou anterior grava direto e pede `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion="28"` no manifesto)
+- **Compartilhar (Android)**: gera em `FileSystem.CacheDirectory/sharing-root` (pasta compartilhada pelo FileProvider do MAUI) e abre o seletor de apps via `Share.Default.RequestAsync`
 - O `AndroidManifest.xml` nao precisa de mudanca: o FileProvider e registrado pelo proprio Essentials
 
 ## Publicacao Standalone
@@ -266,6 +289,8 @@ dotnet add package CommunityToolkit.Maui
 ```
 
 > `CommunityToolkit.Maui` esta fixado na **14.1.1**: a 15.x exige `Microsoft.Maui.Controls >= 10.0.90`, incompativel com o `MauiVersion 10.0.71` do projeto. O `UseMauiCommunityToolkit()` precisa estar no `MauiProgram.cs`.
+
+> `SQLitePCLRaw.bundle_e_sqlcipher` esta fixado na **2.1.11** (banco cifrado com SQLCipher). O `sqlite-net-pcl` troca o provedor do SQLite a cada conexao nova: `Database.UsarSqlCipher()` precisa ser chamado depois de criar cada `SQLiteAsyncConnection` que use a chave.
 
 ## Abrir no VS Code (com F5 + Hot Reload)
 

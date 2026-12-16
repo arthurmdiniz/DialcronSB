@@ -17,6 +17,23 @@ public partial class MainPage : ContentPage
 
 		try
 		{
+			if (await Database.Instance.PrecisaAtivacaoAsync())
+			{
+				var restaurar = await DisplayAlertAsync(
+					"Primeiro uso",
+					"Este aparelho ainda não tem banco de dados. Deseja restaurar um backup ou criar um banco novo?",
+					"Restaurar backup",
+					"Criar banco novo");
+
+				if (restaurar)
+				{
+					await Navegacao.IrPara("backup");
+					return;
+				}
+
+				await AtivarCriptografiaAsync();
+			}
+
 			var connection = await Database.Instance.InitializeAsync();
 			await TamanhoTexto.AplicarAsync(connection);
 			await AtualizarPrimeirosPassosAsync(connection);
@@ -25,6 +42,22 @@ public partial class MainPage : ContentPage
 		{
 			await DisplayAlertAsync("Banco de dados", ex.Message, "OK");
 		}
+	}
+
+	private async Task AtivarCriptografiaAsync()
+	{
+		var codigo = CodigoRecuperacao.Gerar();
+		var mensagem = $"Anote este código e guarde em local seguro, separado do backup:\n\n{CodigoRecuperacao.Formatar(codigo)}\n\nSem ele, o banco não pode ser restaurado em outro aparelho.";
+
+		bool confirmado;
+
+		do
+		{
+			confirmado = await DisplayAlertAsync("Código de recuperação", mensagem, "Anotei e guardei", "Ver de novo");
+		}
+		while (!confirmado);
+
+		await Database.Instance.AtivarCriptografiaAsync(codigo);
 	}
 
 	private async Task AtualizarPrimeirosPassosAsync(SQLiteAsyncConnection connection)
@@ -54,7 +87,7 @@ public partial class MainPage : ContentPage
 
 	private async void OnRestaurarBackupClicked(object? sender, EventArgs e)
 	{
-		await Navegacao.IrPara("configuracoes");
+		await Navegacao.IrPara("backup");
 	}
 
 	private async void OnAgendaClicked(object? sender, EventArgs e)
@@ -75,5 +108,10 @@ public partial class MainPage : ContentPage
 	private async void OnConfiguracoesClicked(object? sender, EventArgs e)
 	{
 		await Navegacao.IrPara("configuracoes");
+	}
+
+	private async void OnBackupClicked(object? sender, EventArgs e)
+	{
+		await Navegacao.IrPara("backup");
 	}
 }
