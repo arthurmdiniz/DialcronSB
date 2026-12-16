@@ -2,70 +2,140 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="DialcronSB.MainPage"
-             Title="Dialcron">
+             Title="">
 
-    <VerticalStackLayout
-        Padding="30,40"
-        Spacing="14"
-        VerticalOptions="Center">
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="30,16"
+            Spacing="14"
+            VerticalOptions="Start">
 
-        <Image
-            Source="logo.png"
-            HeightRequest="140"
-            WidthRequest="140"
-            Aspect="AspectFit"
-            HorizontalOptions="Center"
-            SemanticProperties.Description="Logotipo do Dialcron" />
+            <Image
+                Source="logo.png"
+                HeightRequest="140"
+                WidthRequest="140"
+                Aspect="AspectFit"
+                HorizontalOptions="Center"
+                SemanticProperties.Description="Logotipo do Dialcron" />
 
-        <Label
-            Text="Dialcron"
-            Style="{StaticResource Headline}"
-            SemanticProperties.HeadingLevel="Level1" />
+            <Label
+                Text="Dialcron"
+                Style="{StaticResource Headline}"
+                SemanticProperties.HeadingLevel="Level1" />
 
-        <Label
-            Text="Sistema de agendamentos"
-            Style="{StaticResource SubHeadline}"
-            SemanticProperties.HeadingLevel="Level2" />
+            <Label
+                Text="Sistema de agendamentos"
+                Style="{StaticResource SubHeadline}"
+                SemanticProperties.HeadingLevel="Level2" />
 
-        <Button
-            x:Name="AgendaBtn"
-            Text="Agenda"
-            FontSize="18"
-            Clicked="OnAgendaClicked"
-            SemanticProperties.Hint="Abre a agenda de atendimentos"
-            HorizontalOptions="Fill" />
+            <Border
+                x:Name="PrimeirosPassosCard"
+                IsVisible="False"
+                Padding="16"
+                BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource DarkSurface}}">
+                <VerticalStackLayout Spacing="10">
+                    <Label
+                        Text="Primeiros passos"
+                        Style="{StaticResource SubHeadline}"
+                        SemanticProperties.HeadingLevel="Level2" />
 
-        <Button
-            x:Name="CadastrosBtn"
-            Text="Cadastros"
-            FontSize="18"
-            Clicked="OnCadastrosClicked"
-            SemanticProperties.Hint="Abre o menu de cadastros"
-            HorizontalOptions="Fill" />
+                    <Label
+                        Text="Para começar a agendar, cadastre:"
+                        FontSize="{DynamicResource FonteP}"
+                        TextColor="{StaticResource Gray500}" />
 
-        <Button
-            x:Name="BackupBtn"
-            Text="Backup"
-            FontSize="18"
-            Clicked="OnBackupClicked"
-            SemanticProperties.Hint="Gera um backup do banco de dados"
-            HorizontalOptions="Fill" />
+                    <Grid
+                        x:Name="UnidadePendenteRow"
+                        ColumnDefinitions="*,Auto"
+                        ColumnSpacing="12">
+                        <Label Text="Unidade" VerticalOptions="Center" />
+                        <Button
+                            Grid.Column="1"
+                            Text="Cadastrar"
+                            FontSize="{DynamicResource FonteP}"
+                            Clicked="OnCadastrarUnidadeClicked"
+                            SemanticProperties.Hint="Abre o cadastro de unidades" />
+                    </Grid>
 
-        <Button
-            x:Name="AtualizacoesBtn"
-            Text="Verificar atualização"
-            FontSize="18"
-            Clicked="OnVerificarAtualizacoesClicked"
-            SemanticProperties.Hint="Verifica se existe uma versao mais recente no GitHub"
-            HorizontalOptions="Fill" />
+                    <Grid
+                        x:Name="ServicoPendenteRow"
+                        ColumnDefinitions="*,Auto"
+                        ColumnSpacing="12">
+                        <Label Text="Serviço" VerticalOptions="Center" />
+                        <Button
+                            Grid.Column="1"
+                            Text="Cadastrar"
+                            FontSize="{DynamicResource FonteP}"
+                            Clicked="OnCadastrarServicoClicked"
+                            SemanticProperties.Hint="Abre o cadastro de serviços" />
+                    </Grid>
 
-        <Label
-            x:Name="VersaoLabel"
-            FontSize="12"
-            TextColor="{StaticResource Gray500}"
-            HorizontalOptions="Center"
-            HorizontalTextAlignment="Center" />
+                    <Grid
+                        x:Name="ProfissionalPendenteRow"
+                        ColumnDefinitions="*,Auto"
+                        ColumnSpacing="12">
+                        <Label Text="Profissional" VerticalOptions="Center" />
+                        <Button
+                            Grid.Column="1"
+                            Text="Cadastrar"
+                            FontSize="{DynamicResource FonteP}"
+                            Clicked="OnCadastrarProfissionalClicked"
+                            SemanticProperties.Hint="Abre o cadastro de profissionais" />
+                    </Grid>
 
-    </VerticalStackLayout>
+                    <Button
+                        Text="Restaurar backup"
+                        FontSize="{DynamicResource FonteP}"
+                        Padding="0"
+                        BackgroundColor="Transparent"
+                        TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                        HorizontalOptions="Start"
+                        Clicked="OnRestaurarBackupClicked"
+                        SemanticProperties.Hint="Abre as configurações para importar um backup" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button
+                x:Name="AgendaBtn"
+                Text="Agenda"
+                FontSize="{DynamicResource FonteGrande}"
+                Clicked="OnAgendaClicked"
+                SemanticProperties.Hint="Abre a agenda de atendimentos"
+                HorizontalOptions="Fill" />
+
+            <Button
+                x:Name="CadastrosBtn"
+                Text="Cadastros"
+                FontSize="{DynamicResource FonteGrande}"
+                Clicked="OnCadastrosClicked"
+                SemanticProperties.Hint="Abre o menu de cadastros"
+                HorizontalOptions="Fill" />
+
+            <Button
+                x:Name="RelatoriosBtn"
+                Text="Relatórios"
+                FontSize="{DynamicResource FonteGrande}"
+                Clicked="OnRelatoriosClicked"
+                SemanticProperties.Hint="Abre os relatórios"
+                HorizontalOptions="Fill" />
+
+            <Button
+                x:Name="BackupBtn"
+                Text="Backup"
+                FontSize="{DynamicResource FonteGrande}"
+                Clicked="OnBackupClicked"
+                SemanticProperties.Hint="Abre backup, importacao e envio ao suporte"
+                HorizontalOptions="Fill" />
+
+            <Button
+                x:Name="ConfiguracoesBtn"
+                Text="Configurações"
+                FontSize="{DynamicResource FonteGrande}"
+                Clicked="OnConfiguracoesClicked"
+                SemanticProperties.Hint="Abre parametros e atualizacoes"
+                HorizontalOptions="Fill" />
+
+        </VerticalStackLayout>
+    </ScrollView>
 
 </ContentPage>

@@ -33,6 +33,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+$cronometro = [System.Diagnostics.Stopwatch]::StartNew()
+
 $projectFile = Join-Path $PSScriptRoot 'DialcronSB.csproj'
 
 if (-not (Test-Path $projectFile)) {
@@ -68,16 +70,18 @@ function Publish-WindowsTarget {
 
 	Write-Host ""
 	Write-Host "Publicando Windows ($Config)..." -ForegroundColor Cyan
+	$cronometroWindows = [System.Diagnostics.Stopwatch]::StartNew()
 	dotnet publish $projectFile -c $Config -f net10.0-windows10.0.19041.0
 	if ($LASTEXITCODE -ne 0) {
 		throw "Falha no dotnet publish para Windows (codigo $LASTEXITCODE)."
 	}
+	$cronometroWindows.Stop()
 
 	$releaseDir = Join-Path $PSScriptRoot 'release'
 	$exe = Get-ChildItem -Path $releaseDir -Filter "DialcronSB-Win-$Config*.exe" -ErrorAction SilentlyContinue |
 		Sort-Object LastWriteTime -Descending | Select-Object -First 1
 
-	Write-Host "Windows concluido." -ForegroundColor Green
+	Write-Host "Windows concluido em $($cronometroWindows.Elapsed.ToString('mm\:ss'))." -ForegroundColor Green
 	if ($exe) {
 		Write-Host "Executavel: $($exe.FullName)"
 	} else {
@@ -90,10 +94,12 @@ function Publish-AndroidTarget {
 
 	Write-Host ""
 	Write-Host "Publicando Android ($Config)..." -ForegroundColor Cyan
+	$cronometroAndroid = [System.Diagnostics.Stopwatch]::StartNew()
 	dotnet publish $projectFile -c $Config -f net10.0-android
 	if ($LASTEXITCODE -ne 0) {
 		throw "Falha no dotnet publish para Android (codigo $LASTEXITCODE)."
 	}
+	$cronometroAndroid.Stop()
 
 	$searchPaths = @(
 		Join-Path $PSScriptRoot 'bin'
@@ -106,7 +112,7 @@ function Publish-AndroidTarget {
 			Sort-Object LastWriteTime -Descending | Select-Object -First 1
 	}
 
-	Write-Host "Android concluido." -ForegroundColor Green
+	Write-Host "Android concluido em $($cronometroAndroid.Elapsed.ToString('mm\:ss'))." -ForegroundColor Green
 	if ($apk) {
 		Write-Host "APK (origem): $($apk.FullName)"
 
@@ -134,5 +140,7 @@ switch ($resolvedTarget) {
 	}
 }
 
+$cronometro.Stop()
 Write-Host ""
-Write-Host "Concluido com sucesso!" -ForegroundColor Green
+Write-Host "Concluido com sucesso! Tempo total: $($cronometro.Elapsed.ToString('mm\:ss'))" -ForegroundColor Green
+Read-Host "Pressione Enter para fechar"

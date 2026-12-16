@@ -354,6 +354,7 @@ public class MeuDAO
 - `x:Name` + `Clicked` ligando o controle ao handler do code-behind
 - Estilos prontos: `Style="{StaticResource Headline}"`, `Style="{StaticResource SubHeadline}"`
 - Cores sempre por `StaticResource` (ver `Resources/Styles/Colors.xaml`); nunca valor fixo no XAML
+- Itens de `CollectionView` com seleção: a raiz do `DataTemplate` usa `Style="{StaticResource ItemListaSelecao}"` (Rosé ao selecionar, no modo claro; mesmo padrão em Windows e Android)
 - `SemanticProperties.Hint` em botoes e `SemanticProperties.HeadingLevel` em titulos
 - Layout externo com `Padding="30,0"`, `Spacing="15"` e `VerticalOptions="Center"`
 - `HorizontalOptions="Fill"` em botoes full-width

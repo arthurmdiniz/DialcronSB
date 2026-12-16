@@ -40,6 +40,8 @@ public partial class ServicoPage : ContentPage
 			_servicos.Clear();
 			foreach (var servico in servicos)
 				_servicos.Add(servico);
+
+			ListaVaziaLabel.IsVisible = _servicos.Count == 0;
 		}
 		catch (Exception ex)
 		{
@@ -114,7 +116,9 @@ public partial class ServicoPage : ContentPage
 				await dao.UpdateAsync(servico);
 
 			await CarregarAsync();
-			ServicosCollection.SelectedItem = _servicos.FirstOrDefault(s => s.Id == servico.Id);
+			ServicosCollection.SelectedItem = null;
+			_selecionado = null;
+			LimparFormulario();
 			await DisplayAlertAsync("Serviços", "Serviço salvo com sucesso.", "OK");
 		}
 		catch (Exception ex)

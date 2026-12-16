@@ -1,0 +1,161 @@
+POLÍTICA DE PRIVACIDADE E TERMOS DE USO
+
+Última atualização: 14 de dezembro de 2026
+
+PARTE 1 - POLÍTICA DE PRIVACIDADE
+
+1. Quem somos
+
+O Dialcron ("Dialcron", "app") é um aplicativo de agendamento para salão de beleza, para Windows e Android, desenvolvido por Arthur Marques Diniz ("desenvolvedor"). O código-fonte é aberto e está disponível em https://github.com/arthurmdiniz/DialcronSB.
+
+Contato para assuntos de privacidade: arthurmdiniz@outlook.com.br.
+
+Esta política explica quais dados o app trata, onde eles ficam e quais são as responsabilidades de cada parte, em conformidade com a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).
+
+2. Resumo
+
+- Os dados que você cadastra no app ficam armazenados somente no seu dispositivo, em um banco de dados local criptografado (SQLCipher, AES-256).
+- A chave de criptografia do banco fica guardada no armazenamento seguro do sistema do seu aparelho (Android Keystore ou DPAPI do Windows).
+- O app não exige conta, não tem login e não envia seus cadastros para nenhum servidor do desenvolvedor.
+- O app não usa anúncios, ferramentas de análise de uso nem telemetria.
+- A comunicação com a internet se limita à verificação de novas versões no GitHub (e ao download da atualização, se você aceitar).
+- Backups são gerados por você, manualmente, e ficam sob sua guarda. Quando enviados ao suporte, são protegidos por um código temporário.
+
+3. Dados tratados pelo app
+
+Todos os dados abaixo são digitados por você (o usuário) e gravados localmente:
+
+- Clientes: nome, CPF ou CNPJ, data de nascimento, endereço (logradouro e número), telefone, celular, e-mail e sexo.
+- Profissionais: nome, especialidade e telefones.
+- Unidades (salão): nome fantasia, razão social, CNPJ, inscrições estadual e municipal, endereço completo, e-mail e telefone.
+- Serviços: nome, preço e duração.
+- Atendimentos e agenda: cliente, profissional, serviços, data e hora, situação, valor, indicação de pagamento, forma de pagamento e observações.
+
+O campo de observações é de texto livre. Evite registrar nele informações sensíveis, como dados de saúde (por exemplo, alergias ou condições médicas), pois a LGPD exige cuidados adicionais para esse tipo de dado.
+
+4. Quem é responsável pelos dados cadastrados
+
+Como os dados ficam apenas no dispositivo do usuário e o desenvolvedor não tem acesso a eles, o usuário (o salão ou profissional que usa o app) é o controlador dos dados pessoais de seus clientes e profissionais. Isso significa que cabe ao usuário:
+
+- ter uma finalidade e uma base legal para tratar esses dados (por exemplo, execução do serviço contratado pelo cliente);
+- informar seus clientes sobre o uso dos dados e atender a pedidos de acesso, correção ou exclusão;
+- guardar o código de recuperação e os backups em local seguro e separado uns dos outros.
+
+O desenvolvedor trata dados pessoais apenas nas situações descritas na seção 6.
+
+5. O que o app não faz
+
+- Não exige cadastro de conta nem coleta dados de identificação do usuário.
+- Não usa localização, câmera, microfone, contatos ou agenda do aparelho.
+- Não contém anúncios, rastreadores, SDKs de análise ou relatório automático de falhas.
+- Não vende nem compartilha dados com terceiros.
+
+6. Conexões com a internet
+
+Verificação de atualização. O app consulta a API pública do GitHub (https://api.github.com) para saber se existe uma versão mais nova. Nessa consulta, o GitHub recebe o endereço IP do dispositivo e o identificador do app ("DialcronSB/1.0"), como ocorre em qualquer acesso a um site. Nenhum dado de cadastro é enviado. O GitHub trata esses dados conforme a própria política de privacidade, e seus servidores podem estar fora do Brasil.
+
+Download de atualização (Android). Se você aceitar, o app baixa o arquivo de instalação (APK) a partir da página de releases do projeto no GitHub. Para instalar, o Android pede que você autorize a instalação de apps desse aplicativo. Instale apenas atualizações obtidas pelos canais oficiais do projeto.
+
+7. Backup, restauração e envio ao suporte
+
+O app gera três tipos de arquivo, todos feitos por você:
+
+- Backup (.dialcron): cópia completa do banco de dados, cifrada com a senha que você cria no momento do backup (AES-GCM, com chave derivada por PBKDF2-SHA256). O arquivo também contém a chave do banco protegida pelo seu código de recuperação. Para restaurar, são necessários a senha do backup e o código de recuperação.
+- Envio ao suporte (.dialcron): quando você pede ajuda ao suporte, o app mostra um código temporário, gerado no momento, e cifra o backup com ele. O código não é guardado no aparelho e vale apenas para aquele arquivo. O aviso na tela orienta a enviar o código por outro canal que não seja o mesmo do arquivo.
+- Backup antigo (.db): versões anteriores geravam um arquivo sem criptografia. Esse formato ainda pode ser importado, mas o app mostra um aviso antes, pois o arquivo contém todos os cadastros em texto puro.
+
+No Windows, o backup é salvo na pasta Documentos\DialcronSB\Backup. No Android, é salvo na pasta Download/DialcronSB/Backup, visível no gerenciador de arquivos. Você também pode compartilhar o backup com outro aplicativo, como e-mail ou armazenamento em nuvem de sua preferência. Ao enviar um arquivo por qualquer canal, você é responsável por escolher o destinatário.
+
+O desenvolvedor não recebe nem armazena seus backups, salvo se você mesmo enviar um arquivo de suporte ao desenvolvedor ou ao suporte oficial.
+
+Dependendo das configurações do seu aparelho, o próprio Android pode incluir os dados do app no backup automático do sistema, vinculado à sua conta Google. Esse recurso é do sistema operacional e pode ser desativado nas configurações do aparelho.
+
+8. Armazenamento, retenção e exclusão
+
+Os dados permanecem no dispositivo enquanto você os mantiver. No Android, o banco fica na área privada do app e é apagado quando o app é desinstalado, junto com a chave que o abre. No Windows, o banco fica em um arquivo (DialcronSBDB.db) ao lado do programa e deve ser apagado manualmente se você quiser eliminar os dados.
+
+Os arquivos de backup e de envio ao suporte que você gerou continuam existindo até que você os apague.
+
+9. Segurança
+
+- O banco de dados local é criptografado com AES-256 (SQLCipher). Sem a chave, o arquivo não pode ser lido.
+- A chave do banco é gerada no primeiro uso e guardada no armazenamento seguro do sistema (Android Keystore ou DPAPI no Windows).
+- No primeiro uso (ou na conversão de um banco antigo), o app mostra um código de recuperação de 12 caracteres, que você deve anotar e guardar. Ele é necessário para restaurar seus dados em outro aparelho ou após a reinstalação do app.
+- Os backups são cifrados com a senha que você cria e com o código de recuperação.
+
+A proteção depende também do seu dispositivo. Recomendamos: usar senha ou bloqueio de tela, manter o sistema atualizado, ativar a criptografia de disco (por exemplo, BitLocker no Windows), restringir o acesso físico ao computador e ao celular e guardar os arquivos de backup separados do código de recuperação.
+
+10. Direitos dos titulares
+
+A LGPD garante ao titular dos dados, entre outros, os direitos de confirmação do tratamento, acesso, correção, anonimização, portabilidade e eliminação. Como os dados de clientes e profissionais ficam sob controle do salão que usa o app, esses pedidos devem ser dirigidos ao próprio salão. O app permite editar e excluir cadastros. Para dúvidas sobre o tratamento descrito nesta política, escreva para arthurmdiniz@outlook.com.br.
+
+11. Crianças e adolescentes
+
+O app é voltado a salões e profissionais e não se destina a crianças. Se o usuário cadastrar dados de menores de 18 anos, deve observar as regras da LGPD (art. 14), inclusive o consentimento de um responsável legal.
+
+12. Alterações desta política
+
+Esta política pode ser atualizada, por exemplo quando o app ganhar novas funções. A versão vigente fica disponível nesta tela (Sobre) do aplicativo, com a data da última atualização no topo.
+
+PARTE 2 - TERMOS DE USO
+
+1. Aceitação
+
+Ao instalar ou usar o Dialcron, você concorda com estes Termos de Uso e com a Política de Privacidade acima. Se não concordar, não use o app.
+
+2. O que é o app
+
+O Dialcron é uma ferramenta de agendamento para salão de beleza. Permite cadastrar clientes, serviços, profissionais e unidades, registrar atendimentos em um calendário, gerar backups, enviar arquivos de suporte e verificar novas versões. O escopo atual é agendamento e atribuição de serviços; relatórios financeiros completos não fazem parte do app.
+
+3. Licença
+
+O código-fonte do Dialcron é distribuído sob a Licença MIT (Copyright (c) 2026 Arthur Marques Diniz), cujo texto completo está no arquivo LICENSE do repositório. Você pode usar, copiar, modificar e distribuir o software nos termos dessa licença.
+
+4. Responsabilidades do usuário
+
+Você concorda em:
+
+- usar o app de forma lícita e somente com dados que tem direito de tratar;
+- cumprir a LGPD e as demais leis aplicáveis ao seu negócio, inclusive quanto aos dados de seus clientes;
+- manter seu dispositivo, seus dados, seus backups e seu código de recuperação protegidos;
+- conferir as informações cadastradas, pois o app não valida a veracidade dos dados digitados.
+
+5. Backups, código de recuperação e perda de dados
+
+Os dados ficam somente no seu dispositivo. Defeito do aparelho, formatação, desinstalação, troca de dispositivo, erro de uso ou falha do app podem causar a perda definitiva das informações.
+
+Fazer backups regulares é responsabilidade do usuário. Não há cópia dos seus dados com o desenvolvedor.
+
+O código de recuperação é indispensável. Sem ele e sem a chave guardada no aparelho, o banco de dados e os backups cifrados não podem ser abertos, e o desenvolvedor não tem como recuperá-los. Guarde o código em local seguro, separado dos backups.
+
+6. Atualizações
+
+O app verifica se há nova versão no GitHub. As atualizações são opcionais. No Android, a instalação exige que você autorize o app a instalar pacotes. Instale apenas arquivos baixados dos canais oficiais do projeto, e faça um backup antes de atualizar.
+
+7. Suporte, disponibilidade e garantias
+
+O app é oferecido "no estado em que se encontra", sem garantia de funcionamento ininterrupto, de ausência de erros ou de adequação a uma finalidade específica. O desenvolvedor não se obriga a prestar suporte, a manter o app ou a lançar atualizações, embora possa fazê-lo. Ao enviar um arquivo de suporte, você autoriza o desenvolvedor a usá-lo somente para analisar o problema informado.
+
+8. Limitação de responsabilidade
+
+Na extensão permitida pela lei, o desenvolvedor não responde por perdas de dados, lucros cessantes, agendamentos perdidos ou outros danos decorrentes do uso ou da impossibilidade de uso do app, nem pelo uso indevido dos dados pelo próprio usuário. Nada nestes termos exclui direitos que a lei, inclusive o Código de Defesa do Consumidor, garanta ao usuário e que não possam ser afastados.
+
+9. Propriedade intelectual
+
+O nome "Dialcron", o logotipo e os demais elementos do app pertencem ao desenvolvedor, ressalvado o que a Licença MIT permite quanto ao código-fonte. Bibliotecas de terceiros usadas no projeto (como .NET MAUI, sqlite-net-pcl, SQLCipher, CommunityToolkit.Maui e Plugin.Maui.Calendar) seguem as respectivas licenças.
+
+10. Encerramento
+
+Você pode deixar de usar o app a qualquer momento, desinstalando-o. O desenvolvedor pode interromper a distribuição do app ou de determinada versão. Os dados locais continuam com você, nos termos da seção 8 da Política de Privacidade.
+
+11. Alterações dos termos
+
+Estes termos podem ser atualizados. A versão vigente será exibida nesta tela (Sobre) do aplicativo, com a data da última atualização. O uso continuado do app após a mudança indica concordância com a nova versão.
+
+12. Lei aplicável e foro
+
+Estes termos são regidos pelas leis da República Federativa do Brasil. Fica eleito o foro da comarca de Contagem/MG, ressalvado o foro do domicílio do consumidor quando a lei assim determinar.
+
+13. Contato
+
+Dúvidas sobre estes termos ou sobre a política de privacidade: arthurmdiniz@outlook.com.br.

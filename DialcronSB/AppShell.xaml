@@ -7,7 +7,7 @@
     Title="Dialcron">
 
     <ShellContent
-        Title="Dialcron"
+        Title=""
         ContentTemplate="{DataTemplate local:MainPage}"
         Route="MainPage" />
 

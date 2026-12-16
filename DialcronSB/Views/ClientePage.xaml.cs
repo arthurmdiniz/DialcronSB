@@ -57,6 +57,8 @@ public partial class ClientePage : ContentPage
         {
             _clientes.Add(cliente);
         }
+
+        ListaVaziaLabel.IsVisible = _clientes.Count == 0;
     }
 
     private void OnBuscaTextChanged(object? sender, TextChangedEventArgs e)
@@ -97,6 +99,12 @@ public partial class ClientePage : ContentPage
 				return;
 			}
 
+			if (!Formatador.TryDataParaBanco(DtaNascimentoEntry.Text, out _))
+			{
+				await DisplayAlertAsync("Clientes", "Informe uma data de nascimento válida (DD/MM/AAAA).", "OK");
+				return;
+			}
+
 			var dao = new ClienteDAO(await Database.Instance.InitializeAsync());
 			var cliente = _selecionado ?? new Cliente
 			{
@@ -111,7 +119,9 @@ public partial class ClientePage : ContentPage
 				await dao.UpdateAsync(cliente);
 
 			await CarregarAsync();
-			SelecionarPorId(cliente.IdCliente);
+			ClientesCollection.SelectedItem = null;
+			_selecionado = null;
+			LimparFormulario();
 			await DisplayAlertAsync("Clientes", "Cliente salvo com sucesso.", "OK");
 		}
 		catch (Exception ex)
@@ -145,18 +155,12 @@ public partial class ClientePage : ContentPage
 		}
 	}
 
-	private void SelecionarPorId(int id)
-	{
-		var encontrado = _clientes.FirstOrDefault(c => c.IdCliente == id);
-		ClientesCollection.SelectedItem = encontrado;
-	}
-
 	private void PreencherFormulario(Cliente cliente)
 	{
 		TituloFormulario.Text = "Dados do cliente";
 		NomeEntry.Text = cliente.Nome;
 		CpfCnpjEntry.Text = cliente.CpfCnpj;
-		DtaNascimentoEntry.Text = cliente.DtaNascimento;
+		DtaNascimentoEntry.Text = Formatador.DataParaTela(cliente.DtaNascimento);
 		SexoPicker.SelectedIndex = cliente.Sexo switch
 		{
 			"M" => 0,
@@ -177,7 +181,8 @@ public partial class ClientePage : ContentPage
 	{
 		cliente.Nome = NomeEntry.Text?.Trim() ?? string.Empty;
 		cliente.CpfCnpj = Conversor.ParaTextoOuNulo(CpfCnpjEntry.Text);
-		cliente.DtaNascimento = Conversor.ParaTextoOuNulo(DtaNascimentoEntry.Text);
+		Formatador.TryDataParaBanco(DtaNascimentoEntry.Text, out var dataNascimento);
+		cliente.DtaNascimento = dataNascimento;
 		cliente.Sexo = SexoPicker.SelectedIndex switch
 		{
 			0 => "M",
@@ -217,8 +222,22 @@ public partial class ClientePage : ContentPage
 
     private void OnMascaraTelefone(object? sender, TextChangedEventArgs e)
     {
-        if (sender is Entry entry)
-            Mascara.Aplicar(entry, Formatador.MascaraNumeroTelefone);
+        if (sender is not Entry entry)
+            return;
+
+        var digitos = Formatador.SomenteDigitos(e.NewTextValue);
+
+        if (digitos.Length >= 12 && digitos.StartsWith("55", StringComparison.Ordinal))
+        {
+            var semPais = digitos[2..];
+            var ddd = entry == CelularEntry ? DddCelularEntry : DddTelefoneEntry;
+
+            ddd.Text = semPais[..2];
+            entry.Text = semPais[2..];
+            return;
+        }
+
+        Mascara.Aplicar(entry, Formatador.MascaraNumeroTelefone);
     }
 
     private void OnMascaraDocumento(object? sender, TextChangedEventArgs e)
@@ -231,5 +250,11 @@ public partial class ClientePage : ContentPage
     {
         if (sender is Entry entry)
             Mascara.Aplicar(entry, Formatador.MascaraCep);
+    }
+
+    private void OnMascaraData(object? sender, TextChangedEventArgs e)
+    {
+        if (sender is Entry entry)
+            Mascara.Aplicar(entry, Formatador.MascaraData);
     }
 }

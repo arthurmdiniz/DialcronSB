@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using DialcronSB.Data;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DialcronSB;
 

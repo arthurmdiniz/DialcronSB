@@ -7,8 +7,14 @@ namespace DialcronSB.Views;
 
 public sealed class OpcaoSituacao
 {
-	public required string Codigo { get; init; }
-	public required string Texto { get; init; }
+	public OpcaoSituacao(string codigo, string texto)
+	{
+		Codigo = codigo;
+		Texto = texto;
+	}
+
+	public string Codigo { get; }
+	public string Texto { get; }
 }
 
 public sealed class AtendimentoItem
@@ -19,22 +25,27 @@ public sealed class AtendimentoItem
 	public required string NomeCliente { get; init; }
 	public required string NomeProfissional { get; init; }
 	public required string SituacaoTexto { get; init; }
+	public required bool MostrarProfissional { get; init; }
+	public required GridLength LarguraProfissional { get; init; }
 }
 
 public partial class AgendaPage : ContentPage
 {
 	private static readonly OpcaoSituacao[] _situacoes =
 	{
-		new() { Codigo = "a", Texto = "Agendado" },
-		new() { Codigo = "v", Texto = "Confirmado" },
-		new() { Codigo = "f", Texto = "Concluído" },
-		new() { Codigo = "c", Texto = "Cancelado" },
-		new() { Codigo = "n", Texto = "Não compareceu" }
+		new("a", "Agendado"),
+		new("v", "Confirmado"),
+		new("f", "Concluído"),
+		new("c", "Cancelado"),
+		new("n", "Não compareceu")
 	};
 
 	private readonly ObservableCollection<AtendimentoItem> _atendimentos = new();
 	private readonly ObservableCollection<Servico> _servicosDisponiveis = new();
+	private readonly ObservableCollection<Cliente> _clientesDisponiveis = new();
+	private List<Cliente> _todosClientes = new();
 	private AtendimentoItem? _selecionado;
+	private Cliente? _clienteSelecionado;
 	private bool _carregando;
 
 	public AgendaPage()
@@ -43,6 +54,7 @@ public partial class AgendaPage : ContentPage
 
 		AtendimentosCollection.ItemsSource = _atendimentos;
 		ServicosCollection.ItemsSource = _servicosDisponiveis;
+		ClientesCollection.ItemsSource = _clientesDisponiveis;
 		SituacaoPicker.ItemsSource = _situacoes;
 		DiaPicker.Date = DateTime.Today;
 		DataPicker.Date = DateTime.Today;
@@ -68,11 +80,11 @@ public partial class AgendaPage : ContentPage
 			var servicos = await new ServicoDAO(connection).GetAllAsync();
 
 			var unidadeAnterior = UnidadePicker.SelectedItem as Unidade;
-			var clienteAnterior = ClientePicker.SelectedItem as Cliente;
+			var clienteAnterior = _clienteSelecionado;
 			var profissionalAnterior = ProfissionalPicker.SelectedItem as Profissional;
 
 			UnidadePicker.ItemsSource = unidades;
-			ClientePicker.ItemsSource = clientes;
+			_todosClientes = clientes;
 			ProfissionalPicker.ItemsSource = profissionais.Where(p => p.EstaAtivo).ToList();
 
 			if (unidadeAnterior is not null)
@@ -80,8 +92,11 @@ public partial class AgendaPage : ContentPage
 			else if (unidades.Count > 0)
 				UnidadePicker.SelectedIndex = 0;
 
-			if (clienteAnterior is not null)
-				ClientePicker.SelectedItem = clientes.FirstOrDefault(c => c.IdCliente == clienteAnterior.IdCliente);
+			_clienteSelecionado = clienteAnterior is not null
+				? clientes.FirstOrDefault(c => c.IdCliente == clienteAnterior.IdCliente)
+				: null;
+			AplicarFiltroClientes();
+			AtualizarClienteSelecionadoLabel();
 
 			if (profissionalAnterior is not null)
 				ProfissionalPicker.SelectedItem = profissionais.FirstOrDefault(p => p.Id == profissionalAnterior.Id);
@@ -89,11 +104,93 @@ public partial class AgendaPage : ContentPage
 			_servicosDisponiveis.Clear();
 			foreach (var servico in servicos.Where(s => s.EstaAtivo))
 				_servicosDisponiveis.Add(servico);
+
+			ServicosVaziosLabel.IsVisible = _servicosDisponiveis.Count == 0;
+
+			AtualizarPendencias(unidades.Count, clientes.Count, profissionais.Count(p => p.EstaAtivo));
 		}
 		catch (Exception ex)
 		{
 			await DisplayAlertAsync("Agenda", $"Não foi possível carregar os cadastros: {ex.Message}", "OK");
 		}
+	}
+
+	private void AtualizarPendencias(int totalUnidades, int totalClientes, int totalProfissionaisAtivos)
+	{
+		var faltam = new List<string>();
+
+		if (totalUnidades == 0)
+			faltam.Add("unidade");
+		if (_servicosDisponiveis.Count == 0)
+			faltam.Add("serviço");
+		if (totalProfissionaisAtivos == 0)
+			faltam.Add("profissional");
+		if (totalClientes == 0)
+			faltam.Add("cliente");
+
+		PendenciasCard.IsVisible = faltam.Count > 0;
+		SalvarBtn.IsEnabled = faltam.Count == 0;
+
+		PendenciasLabel.Text = faltam.Count switch
+		{
+			0 => string.Empty,
+			1 => $"Para agendar, cadastre: {faltam[0]}.",
+			_ => $"Para agendar, cadastre: {string.Join(", ", faltam.Take(faltam.Count - 1))} e {faltam[^1]}."
+		};
+	}
+
+	private async void OnPendenciasCadastrarClicked(object? sender, EventArgs e)
+	{
+		await Navegacao.IrPara("cadastros");
+	}
+
+	private void AplicarFiltroClientes()
+	{
+		var termo = ClienteBuscaBar.Text?.Trim() ?? string.Empty;
+		var termoDigitos = Formatador.SomenteDigitos(termo);
+		var buscarPorDigitos = termoDigitos.Length > 0;
+
+		_clientesDisponiveis.Clear();
+
+		foreach (var cliente in _todosClientes.Where(c =>
+			string.IsNullOrEmpty(termo)
+			|| c.Nome.Contains(termo, StringComparison.OrdinalIgnoreCase)
+			|| (buscarPorDigitos && (
+				Formatador.SomenteDigitos(c.CpfCnpj).Contains(termoDigitos, StringComparison.Ordinal)
+				|| Formatador.SomenteDigitos($"{c.DddTelefone}{c.Telefone}").Contains(termoDigitos, StringComparison.Ordinal)
+				|| Formatador.SomenteDigitos($"{c.DddCelular}{c.Celular}").Contains(termoDigitos, StringComparison.Ordinal)))))
+		{
+			_clientesDisponiveis.Add(cliente);
+		}
+
+		ClientesVaziosLabel.IsVisible = _clientesDisponiveis.Count == 0;
+	}
+
+	private void OnClienteBuscaTextChanged(object? sender, TextChangedEventArgs e)
+	{
+		AplicarFiltroClientes();
+
+		if (_clienteSelecionado is not null
+			&& !_clientesDisponiveis.Any(c => c.IdCliente == _clienteSelecionado.IdCliente))
+		{
+			_clienteSelecionado = null;
+			ClientesCollection.SelectedItem = null;
+			AtualizarClienteSelecionadoLabel();
+		}
+	}
+
+	private void OnClienteSelecionado(object? sender, SelectionChangedEventArgs e)
+	{
+		_clienteSelecionado = e.CurrentSelection.FirstOrDefault() as Cliente;
+		AtualizarClienteSelecionadoLabel();
+	}
+
+	private void AtualizarClienteSelecionadoLabel()
+	{
+		ClienteSelecionadoLabel.Text = _clienteSelecionado is null
+			? string.Empty
+			: $"Selecionado: {_clienteSelecionado.Nome}";
+		ClienteSelecionadoLabel.IsVisible = _clienteSelecionado is not null;
 	}
 
 	private async Task CarregarDiaAsync()
@@ -106,6 +203,11 @@ public partial class AgendaPage : ContentPage
 			var cabecalhos = (await dao.GetCabecalhosAsync()).ToDictionary(c => c.Id);
 			var clientes = (await new ClienteDAO(connection).GetAllAsync()).ToDictionary(c => c.IdCliente);
 			var profissionais = (await new ProfissionalDAO(connection).GetAllAsync()).ToDictionary(p => p.Id);
+			var mostrarProfissional = await new ParametroDAO(connection).GetSimNaoAsync(ParametroDAO.MostrarProfissionalAgenda, true);
+			var larguraProfissional = mostrarProfissional ? GridLength.Star : new GridLength(0);
+
+			CabecalhoProfissionalColuna.Width = larguraProfissional;
+			CabecalhoProfissionalLabel.IsVisible = mostrarProfissional;
 
 			_atendimentos.Clear();
 
@@ -123,9 +225,13 @@ public partial class AgendaPage : ContentPage
 					Horario = DateTime.Parse(atendimento.DtaAtendimento, System.Globalization.CultureInfo.InvariantCulture).ToString("HH:mm"),
 					NomeCliente = cabecalho.Cliente is int idCliente && clientes.TryGetValue(idCliente, out var cliente) ? cliente.Nome : "-",
 					NomeProfissional = profissionais.TryGetValue(atendimento.Profissional, out var profissional) ? profissional.Nome : "-",
-					SituacaoTexto = _situacoes.FirstOrDefault(s => s.Codigo == atendimento.Situacao)?.Texto ?? atendimento.Situacao
+					SituacaoTexto = _situacoes.FirstOrDefault(s => s.Codigo == atendimento.Situacao)?.Texto ?? atendimento.Situacao,
+					MostrarProfissional = mostrarProfissional,
+					LarguraProfissional = larguraProfissional
 				});
 			}
+
+			ListaVaziaLabel.IsVisible = _atendimentos.Count == 0;
 		}
 		catch (Exception ex)
 		{
@@ -177,11 +283,13 @@ public partial class AgendaPage : ContentPage
 				return;
 			}
 
-			if (ClientePicker.SelectedItem is not Cliente cliente)
+			if (_clienteSelecionado is null)
 			{
 				await DisplayAlertAsync("Agenda", "Selecione o cliente.", "OK");
 				return;
 			}
+
+			var cliente = _clienteSelecionado;
 
 			if (ProfissionalPicker.SelectedItem is not Profissional profissional)
 			{
@@ -189,7 +297,7 @@ public partial class AgendaPage : ContentPage
 				return;
 			}
 
-			var servicos = ServicosCollection.SelectedItems.OfType<Servico>().Select(s => s.Id).ToList();
+			var servicos = ServicosCollection.SelectedItems.OfType<Servico>().ToList();
 
 			if (servicos.Count == 0)
 			{
@@ -218,7 +326,6 @@ public partial class AgendaPage : ContentPage
 				{
 					Profissional = profissional.Id,
 					DtaAtendimento = AtendimentoDAO.FormatarDataHora(dataHora),
-					DtaCriacao = agora,
 					Situacao = situacao,
 					Valor = Conversor.ParaDouble(ValorEntry.Text),
 					Pago = PagoSwitch.IsToggled ? 1 : 0,
@@ -255,6 +362,38 @@ public partial class AgendaPage : ContentPage
 		catch (Exception ex)
 		{
 			await DisplayAlertAsync("Agenda", $"Não foi possível salvar: {ex.Message}", "OK");
+		}
+	}
+
+	private async void OnAtualizarValoresClicked(object? sender, EventArgs e)
+	{
+		if (_selecionado is null)
+			return;
+
+		var idAtendimento = _selecionado.Atendimento.Id;
+
+		var confirmar = await DisplayAlertAsync(
+			"Atualizar valores",
+			"Atualizar o valor deste atendimento com o preço atual dos serviços?",
+			"Sim",
+			"Não");
+
+		if (!confirmar)
+			return;
+
+		try
+		{
+			var dao = new AtendimentoDAO(await Database.Instance.InitializeAsync());
+			await dao.AtualizarValoresAsync(idAtendimento);
+
+			await CarregarDiaAsync();
+
+			var atualizado = _atendimentos.FirstOrDefault(a => a.Atendimento.Id == idAtendimento);
+			AtendimentosCollection.SelectedItem = atualizado;
+		}
+		catch (Exception ex)
+		{
+			await DisplayAlertAsync("Atualizar valores", $"Não foi possível atualizar: {ex.Message}", "OK");
 		}
 	}
 
@@ -296,8 +435,11 @@ public partial class AgendaPage : ContentPage
 			TituloFormulario.Text = "Editar atendimento";
 			UnidadePicker.SelectedItem = (UnidadePicker.ItemsSource as IEnumerable<Unidade>)?
 				.FirstOrDefault(u => u.IdUnidade == item.Cabecalho.Unidade);
-			ClientePicker.SelectedItem = (ClientePicker.ItemsSource as IEnumerable<Cliente>)?
-				.FirstOrDefault(c => c.IdCliente == item.Cabecalho.Cliente);
+			_clienteSelecionado = _todosClientes.FirstOrDefault(c => c.IdCliente == item.Cabecalho.Cliente);
+			ClienteBuscaBar.Text = _clienteSelecionado?.Nome ?? string.Empty;
+			AplicarFiltroClientes();
+			ClientesCollection.SelectedItem = _clienteSelecionado;
+			AtualizarClienteSelecionadoLabel();
 			ProfissionalPicker.SelectedItem = (ProfissionalPicker.ItemsSource as IEnumerable<Profissional>)?
 				.FirstOrDefault(p => p.Id == item.Atendimento.Profissional);
 			SituacaoPicker.SelectedItem = _situacoes.FirstOrDefault(s => s.Codigo == item.Atendimento.Situacao);
@@ -306,6 +448,9 @@ public partial class AgendaPage : ContentPage
 			DataPicker.Date = dataHora.Date;
 			HoraPicker.Time = dataHora.TimeOfDay;
 			ValorEntry.Text = item.Atendimento.Valor.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+			var divergente = await new AtendimentoDAO(connection).PossuiValorDivergenteAsync(item.Atendimento.Id);
+			AlertaValorLabel.IsVisible = divergente;
+			AtualizarValoresBtn.IsVisible = divergente && item.Atendimento.Situacao is not ("f" or "c");
 			PagoSwitch.IsToggled = item.Atendimento.Pago == 1;
 			ObservacaoEntry.Text = item.Atendimento.Observacao;
 
@@ -326,12 +471,18 @@ public partial class AgendaPage : ContentPage
 		_carregando = true;
 
 		TituloFormulario.Text = "Novo atendimento";
-		ClientePicker.SelectedItem = null;
+		_clienteSelecionado = null;
+		ClienteBuscaBar.Text = string.Empty;
+		AplicarFiltroClientes();
+		ClientesCollection.SelectedItem = null;
+		AtualizarClienteSelecionadoLabel();
 		ProfissionalPicker.SelectedItem = null;
 		SituacaoPicker.SelectedIndex = 0;
 		DataPicker.Date = DiaPicker.Date;
 		HoraPicker.Time = TimeSpan.FromHours(DateTime.Now.Hour);
 		ValorEntry.Text = string.Empty;
+		AlertaValorLabel.IsVisible = false;
+		AtualizarValoresBtn.IsVisible = false;
 		PagoSwitch.IsToggled = false;
 		ObservacaoEntry.Text = string.Empty;
 		ServicosCollection.SelectedItems.Clear();

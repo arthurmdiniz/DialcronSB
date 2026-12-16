@@ -22,18 +22,29 @@ public class ProfissionalDAO
 		return await _connection.Table<Profissional>().Where(p => p.Id == id).FirstOrDefaultAsync();
 	}
 
-	public Task<int> InsertAsync(Profissional profissional)
+	public async Task<int> InsertAsync(Profissional profissional)
 	{
-		return _connection.InsertAsync(profissional);
+		Validar(profissional);
+		return await _connection.InsertAsync(profissional);
 	}
 
-	public Task<int> UpdateAsync(Profissional profissional)
+	public async Task<int> UpdateAsync(Profissional profissional)
 	{
-		return _connection.UpdateAsync(profissional);
+		Validar(profissional);
+		return await _connection.UpdateAsync(profissional);
 	}
 
 	public Task<int> DeleteAsync(Profissional profissional)
 	{
 		return _connection.DeleteAsync(profissional);
+	}
+
+	private static void Validar(Profissional profissional)
+	{
+		if (profissional.Unidade <= 0)
+			throw new ArgumentException("Selecione a unidade do profissional.");
+
+		if (string.IsNullOrWhiteSpace(profissional.Nome))
+			throw new ArgumentException("Informe o nome do profissional.");
 	}
 }

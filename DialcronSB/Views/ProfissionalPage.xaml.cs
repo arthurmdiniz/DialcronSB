@@ -40,6 +40,8 @@ public partial class ProfissionalPage : ContentPage
 			_profissionais.Clear();
 			foreach (var profissional in profissionais)
 				_profissionais.Add(profissional);
+
+			ListaVaziaLabel.IsVisible = _profissionais.Count == 0;
 		}
 		catch (Exception ex)
 		{
@@ -111,7 +113,9 @@ public partial class ProfissionalPage : ContentPage
 				await dao.UpdateAsync(profissional);
 
 			await CarregarAsync();
-			ProfissionaisCollection.SelectedItem = _profissionais.FirstOrDefault(p => p.Id == profissional.Id);
+			ProfissionaisCollection.SelectedItem = null;
+			_selecionado = null;
+			LimparFormulario();
 			await DisplayAlertAsync("Profissionais", "Profissional salvo com sucesso.", "OK");
 		}
 		catch (Exception ex)

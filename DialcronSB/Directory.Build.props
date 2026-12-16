@@ -1,5 +1,9 @@
 <Project>
 
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+  </PropertyGroup>
+
   <!-- Saida de build consolidada em DialcronSB\build\ (todos os alvos) -->
   <PropertyGroup>
     <OutputPath>$(MSBuildThisFileDirectory)build\</OutputPath>

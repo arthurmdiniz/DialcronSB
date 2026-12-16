@@ -39,17 +39,20 @@ public class BelAtendimento
 	[PrimaryKey, AutoIncrement, Column("id")]
 	public int Id { get; set; }
 
+	[Column("unidade")]
+	public int Unidade { get; set; }
+
 	[Column("atendimento")]
 	public int Atendimento { get; set; }
 
 	[Column("profissional")]
 	public int Profissional { get; set; }
 
+	[Column("tipo_atendimento")]
+	public int? TipoAtendimento { get; set; }
+
 	[Column("dta_atendimento")]
 	public string DtaAtendimento { get; set; } = string.Empty;
-
-	[Column("dta_criacao")]
-	public string? DtaCriacao { get; set; }
 
 	[Column("dta_encerramento")]
 	public string? DtaEncerramento { get; set; }
@@ -65,6 +68,9 @@ public class BelAtendimento
 
 	[Column("observacao")]
 	public string? Observacao { get; set; }
+
+	[Column("forma_pagamento")]
+	public string? FormaPagamento { get; set; }
 }
 
 [Table("bel_atendimento_servico")]
@@ -73,9 +79,15 @@ public class AtendimentoServico
 	[PrimaryKey, AutoIncrement, Column("id")]
 	public int Id { get; set; }
 
+	[Column("unidade")]
+	public int Unidade { get; set; }
+
 	[Column("atendimento")]
 	public int Atendimento { get; set; }
 
 	[Column("servico")]
 	public int Servico { get; set; }
+
+	[Column("valor")]
+	public double Valor { get; set; }
 }

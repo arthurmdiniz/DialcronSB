@@ -2,7 +2,12 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="DialcronSB.Views.ServicoPage"
-             Title="Serviços">
+             Title="Serviços"
+             xmlns:views="clr-namespace:DialcronSB.Views">
+
+    <Shell.TitleView>
+        <views:BotaoHome />
+    </Shell.TitleView>
 
     <ScrollView>
         <VerticalStackLayout Padding="24" Spacing="16">
@@ -31,11 +36,10 @@
                         x:Name="ServicosCollection"
                         HeightRequest="180"
                         SelectionMode="Single"
-                        SelectionChanged="OnSelecaoChanged"
-                        EmptyView="Nenhum serviço cadastrado">
+                        SelectionChanged="OnSelecaoChanged">
                         <CollectionView.ItemTemplate>
                             <DataTemplate>
-                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Padding="0,8">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Padding="0,8" Style="{StaticResource ItemListaSelecao}">
                                     <Label Text="{Binding Nome}" />
                                     <Label Grid.Column="1" Text="{Binding Preco, StringFormat='R$ {0:N2}'}" />
                                     <Label Grid.Column="2" Text="{Binding DuracaoMinutos}" />
@@ -43,6 +47,14 @@
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>
+
+                    <Label
+                        x:Name="ListaVaziaLabel"
+                        Text="Nenhum serviço cadastrado"
+                        FontSize="{DynamicResource FonteP}"
+                        TextColor="{StaticResource Gray500}"
+                        HorizontalOptions="Center"
+                        IsVisible="False" />
                 </VerticalStackLayout>
             </Border>
 
@@ -56,7 +68,7 @@
                         SemanticProperties.HeadingLevel="Level2" />
 
                     <VerticalStackLayout Spacing="3">
-                        <Label Text="Unidade" />
+                        <Label Text="Unidade *" FontAttributes="Bold" />
                         <Picker
                             x:Name="UnidadePicker"
                             Title="Selecione a unidade"
@@ -64,17 +76,17 @@
                     </VerticalStackLayout>
 
                     <VerticalStackLayout Spacing="3">
-                        <Label Text="Nome" />
+                        <Label Text="Nome *" FontAttributes="Bold" />
                         <Entry x:Name="NomeEntry" Placeholder="Nome do serviço" />
                     </VerticalStackLayout>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="Preço (R$)" />
+                            <Label Text="Preço (R$)" FontAttributes="Bold" />
                             <Entry x:Name="PrecoEntry" Placeholder="0,00" Keyboard="Numeric" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                            <Label Text="Duração (minutos)" />
+                            <Label Text="Duração (minutos) *" FontAttributes="Bold" />
                             <Entry x:Name="DuracaoEntry" Placeholder="30" Keyboard="Numeric" />
                         </VerticalStackLayout>
                     </Grid>
@@ -89,7 +101,7 @@
                         <Button
                             Grid.Column="0"
                             x:Name="IncluirBtn"
-                            Text="Incluir"
+                            Text="Novo"
                             Clicked="OnIncluirClicked"
                             SemanticProperties.Hint="Prepara um novo serviço para cadastro" />
                         <Button

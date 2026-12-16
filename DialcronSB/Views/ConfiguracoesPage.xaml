@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DialcronSB.Views.ConfiguracoesPage"
+             Title="Configurações"
+             xmlns:views="clr-namespace:DialcronSB.Views">
+
+    <Shell.TitleView>
+        <views:BotaoHome />
+    </Shell.TitleView>
+
+    <VerticalStackLayout
+        Padding="30,0"
+        Spacing="15"
+        VerticalOptions="Center">
+
+        <Label
+            Text="Configurações"
+            Style="{StaticResource Headline}"
+            SemanticProperties.HeadingLevel="Level1" />
+
+        <Button
+            x:Name="ParametrosBtn"
+            Text="Parâmetros"
+            Clicked="OnParametrosClicked"
+            SemanticProperties.Hint="Abre a tela de parametros do aplicativo"
+            HorizontalOptions="Fill" />
+
+        <Button
+            x:Name="SobreBtn"
+            Text="Sobre"
+            Clicked="OnSobreClicked"
+            SemanticProperties.Hint="Abre a tela Sobre, com a versao, atualizacoes e politica de privacidade"
+            HorizontalOptions="Fill" />
+
+    </VerticalStackLayout>
+
+</ContentPage>

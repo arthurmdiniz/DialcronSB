@@ -14,5 +14,11 @@ public partial class AppShell : Shell
 		Routing.RegisterRoute("servico", typeof(ServicoPage));
 		Routing.RegisterRoute("profissional", typeof(ProfissionalPage));
 		Routing.RegisterRoute("unidade", typeof(UnidadePage));
+		Routing.RegisterRoute("configuracoes", typeof(ConfiguracoesPage));
+		Routing.RegisterRoute("backup", typeof(BackupPage));
+		Routing.RegisterRoute("sobre", typeof(SobrePage));
+		Routing.RegisterRoute("parametros", typeof(ParametrosPage));
+		Routing.RegisterRoute("relatorios", typeof(RelatoriosPage));
+		Routing.RegisterRoute("busca-agendamentos", typeof(BuscaAgendamentosPage));
 	}
 }
